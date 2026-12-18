@@ -1,0 +1,1510 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>AKTE TECHSOLUTIONS // Neon-Noir Ermittlungsterminal v6</title>
+<style>
+  :root {
+    --bg-deep: #070b18;
+    --panel: rgba(13, 21, 44, 0.92);
+    --border: rgba(0, 240, 255, 0.28);
+    --border-dim: rgba(148, 163, 184, 0.22);
+    --cyan: #00f0ff;
+    --teal: #14b8a6;
+    --pink: #ff2e88;
+    --amber: #fbbf24;
+    --green: #10b981;
+    --red: #ff3b5c;
+    --text: #eef6ff;
+    --muted: #93a7c8;
+    --wa-bg: #0b141a;
+    --wa-in: #1f2c34;
+    --wa-out: #005c4b;
+    --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+
+  body {
+    font-family: var(--sans);
+    background: var(--bg-deep);
+    color: var(--text);
+    min-height: 100vh;
+    overflow-x: hidden;
+    line-height: 1.5;
+  }
+
+  .bg-scene {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background:
+      radial-gradient(circle at 84% 12%, rgba(255, 46, 136, 0.16), transparent 36%),
+      radial-gradient(circle at 16% 18%, rgba(0, 240, 255, 0.17), transparent 44%),
+      radial-gradient(circle at 52% 90%, rgba(20, 184, 166, 0.14), transparent 48%),
+      linear-gradient(160deg, #070b18 0%, #0b1429 48%, #071923 100%);
+  }
+  .bg-grid {
+    position: fixed; inset: 0; z-index: 0; pointer-events: none;
+    background-image:
+      linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
+    background-size: 38px 38px;
+  }
+
+  .app-shell {
+    position: relative; z-index: 2;
+    max-width: 1120px; margin: 0 auto;
+    padding: 14px 16px 96px;
+  }
+
+  /* TOP HUD */
+  .hud {
+    position: sticky; top: 10px; z-index: 30;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 10px; padding: 11px 16px;
+    background: rgba(9, 15, 32, 0.95);
+    backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: 0 0 28px rgba(0, 240, 255, 0.12), 0 12px 28px rgba(0, 0, 0, 0.55);
+    margin-bottom: 16px;
+  }
+  .hud-left { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .alert-badge {
+    display: inline-flex; align-items: center; gap: 7px;
+    font-family: var(--mono); font-size: 0.72rem; font-weight: 800; letter-spacing: 0.08em;
+    padding: 4px 10px; border-radius: 6px;
+    background: rgba(255, 46, 136, 0.16);
+    border: 1px solid rgba(255, 46, 136, 0.55);
+    color: #ff77b1; text-transform: uppercase;
+  }
+  .alert-dot {
+    width: 8px; height: 8px; border-radius: 50%;
+    background: var(--pink); box-shadow: 0 0 10px var(--pink);
+    animation: pulse 1.3s infinite;
+  }
+  @keyframes pulse { 0%,100% { opacity: 1; } 50% { opacity: 0.25; } }
+  .brand {
+    font-weight: 900; letter-spacing: 0.04em; font-size: 0.94rem; text-transform: uppercase;
+    background: linear-gradient(90deg, #ffffff 0%, var(--cyan) 65%, #5eead4 100%);
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+  }
+  .hud-right { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .trust-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-weight: 800; font-size: 0.84rem;
+    padding: 6px 11px; border-radius: 9px;
+    background: rgba(16, 185, 129, 0.14);
+    border: 1px solid rgba(16, 185, 129, 0.5);
+    color: #6ee7b7;
+  }
+  .trust-pill.warn { background: rgba(251,191,36,0.16); border-color: var(--amber); color: var(--amber); }
+  .trust-pill.low { background: rgba(255,59,92,0.18); border-color: var(--red); color: #fecdd3; }
+  .timer-pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--mono); font-weight: 800; font-size: 0.84rem;
+    padding: 6px 11px; border-radius: 9px;
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.45);
+    color: var(--amber); cursor: pointer;
+  }
+  .btn-archive {
+    display: inline-flex; align-items: center; gap: 7px;
+    padding: 7px 13px; border-radius: 9px;
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.2), rgba(20, 184, 166, 0.2));
+    border: 1px solid var(--cyan); color: #e0fbff;
+    font-weight: 800; font-size: 0.82rem; cursor: pointer;
+  }
+
+  /* COOLDOWN BANNER (10s + HINT) */
+  .cooldown-bar {
+    display: none;
+    position: fixed; bottom: 16px; left: 50%; transform: translateX(-50%);
+    z-index: 70;
+    width: min(92vw, 680px);
+    background: rgba(16, 12, 30, 0.97);
+    border: 2px solid var(--amber);
+    border-radius: 14px;
+    padding: 13px 18px;
+    box-shadow: 0 0 28px rgba(251, 191, 36, 0.35);
+    font-size: 0.88rem;
+    color: #fef3c7;
+    text-align: center;
+  }
+  .cooldown-bar.show { display: block; }
+  .cooldown-head { font-family: var(--mono); font-weight: 800; color: var(--pink); margin-bottom: 4px; }
+
+  /* CASE NAV (6 slots: Prolog + Akte 01..05) */
+  .nav-strip {
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 16px;
+  }
+  @media (max-width: 820px) { .nav-strip { grid-template-columns: repeat(3, 1fr); } }
+  .nav-tab {
+    background: rgba(15, 25, 53, 0.88);
+    border: 1px solid var(--border-dim); border-radius: 12px;
+    padding: 9px 10px; text-align: left; color: var(--muted); cursor: pointer;
+    position: relative; transition: all 0.2s;
+  }
+  .nav-tab.active {
+    border-color: var(--cyan);
+    background: linear-gradient(135deg, rgba(0, 240, 255, 0.16), rgba(15, 25, 53, 0.96));
+    color: #fff; box-shadow: 0 0 18px rgba(0, 240, 255, 0.16);
+  }
+  .nav-tab.done { border-color: rgba(16, 185, 129, 0.7); }
+  .nav-tab.done::after {
+    content: "✓"; position: absolute; top: 8px; right: 10px;
+    color: var(--green); font-weight: 900;
+  }
+  .nav-kicker { display: block; font-family: var(--mono); font-size: 0.66rem; color: var(--cyan); text-transform: uppercase; }
+  .nav-tab.done .nav-kicker { color: #34d399; }
+  .nav-name { display: block; font-weight: 800; font-size: 0.82rem; margin-top: 2px; }
+  .nav-digit { display: block; font-family: var(--mono); font-size: 0.7rem; color: var(--amber); margin-top: 2px; }
+
+  /* VIEWS & CARDS */
+  .view { display: none; animation: fadeIn 0.24s ease; }
+  .view.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: translateY(0); } }
+
+  .card {
+    background: var(--panel); backdrop-filter: blur(12px);
+    border: 1px solid var(--border); border-radius: 18px;
+    padding: 20px 22px; margin-bottom: 16px;
+    box-shadow: 0 16px 36px rgba(0, 0, 0, 0.45);
+  }
+  .card-header {
+    display: flex; flex-wrap: wrap; align-items: flex-start; justify-content: space-between;
+    gap: 12px; margin-bottom: 14px; padding-bottom: 12px;
+    border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+  }
+  .case-code {
+    font-family: var(--mono); font-size: 0.73rem; letter-spacing: 0.08em;
+    color: var(--cyan); text-transform: uppercase; font-weight: 700;
+  }
+  .card h1, .card h2 { font-size: 1.38rem; font-weight: 900; margin-top: 3px; }
+  .card h3 { font-size: 1.03rem; font-weight: 800; margin-bottom: 8px; color: #e2f6ff; }
+  .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 4px; }
+
+  .story-bar {
+    background: linear-gradient(90deg, rgba(255,46,136,0.12), rgba(0,240,255,0.08));
+    border-left: 3px solid var(--pink);
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-size: 0.88rem;
+    color: #e6eefc;
+    margin-bottom: 14px;
+  }
+  .story-bar strong { color: #ff8bc0; font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.06em; text-transform: uppercase; display: block; margin-bottom: 2px; }
+
+  .hint-btn {
+    background: rgba(251, 191, 36, 0.12);
+    border: 1px solid rgba(251, 191, 36, 0.5);
+    color: var(--amber); padding: 7px 13px; border-radius: 9px;
+    font-size: 0.82rem; font-weight: 800; cursor: pointer;
+  }
+  .hint-box {
+    display: none; margin-bottom: 14px; padding: 12px 14px; border-radius: 12px;
+    background: rgba(251, 191, 36, 0.1); border-left: 4px solid var(--amber);
+    color: #fef3c7; font-size: 0.88rem;
+  }
+  .hint-box.show { display: block; }
+
+  /* HERO SVG */
+  .office-hero {
+    border-radius: 16px; overflow: hidden; border: 1px solid var(--border);
+    margin-bottom: 16px; position: relative; background: #081024;
+  }
+  .office-hero svg { display: block; width: 100%; height: auto; max-height: 260px; }
+  .hero-overlay-caption {
+    position: absolute; bottom: 12px; left: 16px; right: 16px;
+    display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 8px;
+    pointer-events: none;
+  }
+  .mission-chip {
+    background: rgba(7, 11, 24, 0.88); border: 1px solid var(--pink);
+    color: #ffd1e6; font-family: var(--mono); font-size: 0.72rem; font-weight: 800;
+    padding: 5px 10px; border-radius: 6px; letter-spacing: 0.08em;
+  }
+  .loc-chip {
+    background: rgba(7, 11, 24, 0.88); border: 1px solid var(--cyan);
+    color: #ccfbff; font-family: var(--mono); font-size: 0.72rem; font-weight: 700;
+    padding: 5px 10px; border-radius: 6px;
+  }
+
+  /* CONTRADICTION PAIR */
+  .contra-grid {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px;
+  }
+  @media (max-width: 720px) { .contra-grid { grid-template-columns: 1fr; } }
+  .doc-card {
+    background: #0a1326;
+    border: 1px solid rgba(148,163,184,0.28);
+    border-radius: 12px;
+    padding: 13px 15px;
+    font-size: 0.86rem;
+  }
+  .doc-card.public { border-top: 3px solid var(--cyan); }
+  .doc-card.leak { border-top: 3px solid var(--pink); }
+  .doc-kicker {
+    font-family: var(--mono); font-size: 0.7rem; font-weight: 800;
+    text-transform: uppercase; letter-spacing: 0.07em; margin-bottom: 6px; display: block;
+  }
+  .doc-card.public .doc-kicker { color: var(--cyan); }
+  .doc-card.leak .doc-kicker { color: #ff8bc0; }
+
+  /* SUSPECT CARDS (AKTE 05) */
+  .suspect-grid {
+    display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 12px 0 16px;
+  }
+  @media (max-width: 780px) { .suspect-grid { grid-template-columns: 1fr; } }
+  .suspect-card {
+    background: rgba(8, 15, 34, 0.92);
+    border: 1.5px solid var(--border-dim);
+    border-radius: 14px;
+    padding: 14px;
+    font-size: 0.85rem;
+  }
+  .suspect-card.picked { border-color: var(--pink); box-shadow: 0 0 18px rgba(255,46,136,0.28); }
+  .suspect-name { font-weight: 900; font-size: 0.98rem; color: #fff; margin-bottom: 2px; }
+  .suspect-role { font-family: var(--mono); font-size: 0.72rem; color: var(--cyan); text-transform: uppercase; margin-bottom: 8px; display: block; }
+  .suspect-card ul { padding-left: 16px; color: #cbd5e1; margin-bottom: 10px; }
+  .suspect-card li { margin-bottom: 4px; }
+
+  /* WHATSAPP */
+  .wa-phone {
+    background: var(--wa-bg); border: 1px solid rgba(255,255,255,0.14);
+    border-radius: 16px; overflow: hidden; margin: 12px 0;
+  }
+  .wa-top {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px;
+    background: #1b2730; border-bottom: 1px solid rgba(255,255,255,0.08);
+  }
+  .wa-avatar {
+    width: 34px; height: 34px; border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 900; font-size: 0.84rem; color: #04121d;
+    background: linear-gradient(135deg, var(--cyan), var(--teal)); flex-shrink: 0;
+  }
+  .wa-avatar.pink { background: linear-gradient(135deg, #ff77b1, #fb7185); }
+  .wa-avatar.amber { background: linear-gradient(135deg, #fde047, #f59e0b); }
+  .wa-avatar.purple { background: linear-gradient(135deg, #c084fc, #6366f1); color: #fff; }
+  .wa-name { font-weight: 800; font-size: 0.92rem; line-height: 1.2; }
+  .wa-status { font-size: 0.72rem; color: #7dd3c7; }
+  .wa-body {
+    padding: 14px; display: flex; flex-direction: column; gap: 9px;
+    background: radial-gradient(circle at 20% 20%, rgba(20,184,166,0.05), transparent 50%), #0b141a;
+  }
+  .wa-msg {
+    max-width: 88%; padding: 9px 12px 7px; border-radius: 12px;
+    font-size: 0.89rem; line-height: 1.44;
+  }
+  .wa-msg.in { background: var(--wa-in); align-self: flex-start; border-top-left-radius: 3px; }
+  .wa-msg.out { background: var(--wa-out); align-self: flex-end; border-top-right-radius: 3px; }
+  .wa-meta { display: block; text-align: right; font-size: 0.66rem; color: rgba(255,255,255,0.58); margin-top: 3px; font-family: var(--mono); }
+  .wa-replies { display: grid; gap: 8px; margin-top: 10px; }
+  .wa-reply-btn {
+    text-align: left; padding: 11px 14px; border-radius: 11px;
+    border: 1px solid rgba(0, 240, 255, 0.3);
+    background: rgba(16, 29, 58, 0.95); color: #e6f6ff;
+    font-size: 0.88rem; font-weight: 600; cursor: pointer;
+  }
+  .wa-reply-btn:hover:not(:disabled) { border-color: var(--cyan); background: rgba(0,240,255,0.14); }
+  .wa-reply-btn.wrong { border-color: var(--red); background: rgba(255,59,92,0.18); color: #fecdd3; }
+  .wa-reply-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+  /* BUTTONS & FEEDBACK */
+  .btn-primary {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 11px 19px; border-radius: 11px; border: none;
+    background: linear-gradient(135deg, var(--cyan), var(--teal));
+    color: #03131d; font-weight: 900; font-size: 0.91rem; cursor: pointer;
+    box-shadow: 0 0 20px rgba(0, 240, 255, 0.24);
+  }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; }
+  .btn-pink {
+    background: linear-gradient(135deg, var(--pink), #fb7185);
+    color: #fff; box-shadow: 0 0 20px rgba(255, 46, 136, 0.3);
+  }
+  .fb { display: none; margin-top: 10px; padding: 10px 13px; border-radius: 10px; font-size: 0.86rem; font-weight: 600; }
+  .fb.ok { display: block; background: rgba(16,185,129,0.16); border: 1px solid var(--green); color: #a7f3d0; }
+  .fb.err { display: block; background: rgba(255,59,92,0.16); border: 1px solid var(--red); color: #fecdd3; }
+  .fb.info { display: block; background: rgba(0,240,255,0.1); border: 1px solid var(--cyan); color: #cffafe; }
+
+  .digit-unlock {
+    display: none; margin-top: 18px; padding: 16px 18px; border-radius: 14px;
+    background: linear-gradient(135deg, rgba(16,185,129,0.22), rgba(15,25,53,0.96));
+    border: 2px solid var(--green);
+    align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;
+  }
+  .digit-unlock.show { display: flex; }
+  .digit-big {
+    font-family: var(--mono); font-size: 1.75rem; font-weight: 900;
+    color: #041b13; background: #34d399; padding: 6px 18px; border-radius: 10px;
+  }
+
+  /* GRIDS & INPUTS */
+  .sort-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  @media (max-width: 680px) { .sort-grid { grid-template-columns: 1fr; } }
+  .sort-item {
+    background: rgba(8, 15, 34, 0.88); border: 1px solid var(--border-dim);
+    border-radius: 12px; padding: 12px;
+  }
+  .sort-label { font-weight: 800; font-size: 0.9rem; margin-bottom: 8px; }
+  .seg-btns { display: flex; gap: 6px; }
+  .seg-btn {
+    flex: 1; padding: 8px 6px; border-radius: 8px;
+    border: 1px solid rgba(148,163,184,0.3);
+    background: rgba(30,41,59,0.65); color: var(--text);
+    font-size: 0.8rem; font-weight: 700; cursor: pointer;
+  }
+  .seg-btn.sel-ok { border-color: var(--green); background: rgba(16,185,129,0.22); color: #a7f3d0; }
+  .seg-btn.sel-err { border-color: var(--red); background: rgba(255,59,92,0.22); color: #fecdd3; }
+  .seg-btn.sel-neutral { border-color: var(--cyan); background: rgba(0,240,255,0.18); color: #cffafe; }
+
+  .input-inline, select.ctrl {
+    background: #060c1b; border: 1.5px solid rgba(0,240,255,0.5); color: #fff;
+    padding: 8px 11px; border-radius: 9px; font-size: 0.86rem; font-weight: 700;
+  }
+  .input-inline { font-family: var(--mono); width: 90px; text-align: center; font-size: 1rem; }
+
+  /* DIAGRAM */
+  .diag-wrap { display: grid; grid-template-columns: 1.25fr 1fr; gap: 16px; align-items: start; }
+  @media (max-width: 780px) { .diag-wrap { grid-template-columns: 1fr; } }
+  .svg-box { background: #060c1b; border: 1px solid var(--border); border-radius: 14px; padding: 10px; }
+  .slider-panel { background: rgba(8,15,34,0.9); border: 1px solid var(--border-dim); border-radius: 14px; padding: 14px; }
+  input[type=range] { width: 100%; accent-color: var(--cyan); height: 28px; cursor: pointer; }
+
+  .sub-tabs { display: flex; flex-wrap: wrap; gap: 7px; margin-bottom: 12px; }
+  .sub-tab {
+    padding: 8px 13px; border-radius: 9px; border: 1px solid var(--border-dim);
+    background: rgba(15,25,53,0.88); color: var(--muted);
+    font-weight: 700; font-size: 0.82rem; cursor: pointer;
+  }
+  .sub-tab.active { border-color: var(--cyan); color: #fff; background: rgba(0,240,255,0.16); }
+  .sub-tab.done { border-color: var(--green); color: #6ee7b7; }
+
+  /* EMAIL */
+  .email-doc {
+    background: #0d162c; border: 1px solid rgba(148,163,184,0.3);
+    border-radius: 14px; padding: 18px 20px; font-size: 0.91rem; line-height: 1.78;
+  }
+  .email-row { margin-bottom: 4px; }
+  .mail-part { cursor: pointer; padding: 1px 4px; border-radius: 5px; border: 1px solid transparent; }
+  .mail-part:hover { background: rgba(255,255,255,0.06); }
+  .mail-part.picked-bad { background: rgba(255,46,136,0.24); border-color: var(--pink); color: #ffd1e6; font-weight: 700; }
+  .mail-part.picked-ok { background: rgba(16,185,129,0.15); border-color: rgba(16,185,129,0.55); }
+
+  /* ORDER CHIPS */
+  .order-pool { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+  .order-chip {
+    padding: 9px 13px; border-radius: 10px;
+    border: 1px solid rgba(0,240,255,0.35);
+    background: rgba(8,15,34,0.9); color: #e2f6ff;
+    font-weight: 700; font-size: 0.84rem; cursor: pointer; text-align: left;
+  }
+  .order-chip.used { opacity: 0.35; pointer-events: none; }
+  .order-seq {
+    min-height: 48px; padding: 10px 12px; border-radius: 11px;
+    border: 1px dashed rgba(0,240,255,0.4); background: #060c1b;
+    display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; font-size: 0.84rem;
+  }
+
+  /* MATCHING */
+  .match-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+  @media (max-width: 680px) { .match-grid { grid-template-columns: 1fr; } }
+  .match-col h4 { font-size: 0.8rem; font-family: var(--mono); color: var(--cyan); text-transform: uppercase; margin-bottom: 8px; }
+  .match-card {
+    width: 100%; text-align: left; padding: 11px 12px; margin-bottom: 8px; border-radius: 10px;
+    border: 1.5px solid var(--border-dim); background: rgba(8,15,34,0.9);
+    color: var(--text); font-size: 0.85rem; cursor: pointer;
+  }
+  .match-card.selected { border-color: var(--cyan); box-shadow: 0 0 12px rgba(0,240,255,0.3); }
+  .match-card.pair-0 { border-color: #22d3ee; background: rgba(34,211,238,0.16); }
+  .match-card.pair-1 { border-color: #34d399; background: rgba(52,211,153,0.16); }
+  .match-card.pair-2 { border-color: #fbbf24; background: rgba(251,191,36,0.16); }
+  .match-card.pair-3 { border-color: #f472b6; background: rgba(244,114,182,0.16); }
+  .match-card.pair-4 { border-color: #a78bfa; background: rgba(167,139,250,0.16); }
+
+  /* SHIFT AUDIT */
+  .shift-audit-row {
+    background: rgba(8,15,34,0.9); border: 1px solid var(--border-dim);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 10px;
+  }
+  .shift-audit-top { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 8px; }
+  .shift-day { font-family: var(--mono); color: var(--cyan); font-weight: 800; font-size: 0.82rem; }
+  .shift-controls { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+  /* TABLE */
+  table.mini-tbl { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 0.86rem; }
+  table.mini-tbl th, table.mini-tbl td {
+    border: 1px solid var(--border-dim); padding: 8px 10px; text-align: left;
+  }
+  table.mini-tbl th { background: rgba(0,240,255,0.12); color: var(--cyan); font-family: var(--mono); font-size: 0.78rem; }
+
+  /* FINAL */
+  .code-row { display: flex; justify-content: center; gap: 10px; margin: 18px 0; flex-wrap: wrap; }
+  .code-digit {
+    width: 58px; height: 70px; border-radius: 14px;
+    border: 2px solid var(--cyan); background: #060c1b; color: var(--cyan);
+    font-family: var(--mono); font-size: 1.9rem; font-weight: 900; text-align: center;
+  }
+  .mission-passed {
+    display: none; text-align: left; padding: 26px 20px; border-radius: 18px;
+    background: linear-gradient(145deg, rgba(16,185,129,0.22), rgba(13,21,44,0.96), rgba(255,46,136,0.14));
+    border: 2px solid var(--green); margin-top: 18px;
+  }
+  .mission-passed.show { display: block; }
+  .gta-stamp {
+    display: inline-block; font-family: var(--mono); font-size: 1.5rem; font-weight: 900;
+    letter-spacing: 0.12em; text-transform: uppercase;
+    background: linear-gradient(90deg, var(--teal), var(--cyan));
+    -webkit-background-clip: text; -webkit-text-fill-color: transparent; margin-bottom: 6px;
+  }
+
+  /* DRAWER */
+  .drawer-backdrop {
+    position: fixed; inset: 0; z-index: 60;
+    background: rgba(3, 7, 18, 0.72); backdrop-filter: blur(5px);
+    display: none; justify-content: flex-end;
+  }
+  .drawer-backdrop.open { display: flex; }
+  .drawer {
+    width: 100%; max-width: 480px; height: 100%;
+    background: #0b1328; border-left: 2px solid var(--cyan);
+    padding: 20px 18px 36px; overflow-y: auto;
+  }
+  .drawer-head {
+    display: flex; justify-content: space-between; align-items: center;
+    padding-bottom: 12px; border-bottom: 1px solid var(--border-dim); margin-bottom: 12px;
+  }
+  .close-btn {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 1px solid var(--border); background: #132040; color: #fff; font-weight: 900; cursor: pointer;
+  }
+  .arch-box {
+    background: rgba(17, 29, 58, 0.92); border-left: 4px solid var(--cyan);
+    border-radius: 12px; padding: 12px 14px; margin-bottom: 11px; font-size: 0.84rem;
+  }
+  .arch-box.pink { border-left-color: var(--pink); }
+  .arch-box.amber { border-left-color: var(--amber); }
+  .arch-box.green { border-left-color: var(--green); }
+  .arch-box h4 { color: var(--cyan); font-size: 0.9rem; margin-bottom: 5px; }
+  .arch-box.pink h4 { color: #ff8bc0; }
+  .arch-box.amber h4 { color: var(--amber); }
+  .arch-box.green h4 { color: #34d399; }
+  .arch-box ul { padding-left: 17px; color: #d8e5f8; }
+</style>
+</head>
+<body>
+<div class="bg-scene"></div>
+<div class="bg-grid"></div>
+
+<!-- 10-SECOND COOLDOWN WITH DIRECT HINT -->
+<div class="cooldown-bar" id="cooldownBar">
+  <div class="cooldown-head">🔒 Kurze Prüf-Pause: <span id="cdSecs">10</span> Sek. (−5 % Vertrauen)</div>
+  <div id="cdHintText">Schaut auf euer Aktenblatt (Begleitblatt) oder ins Rechtsarchiv und besprecht eure Antwort im Team.</div>
+</div>
+
+<div class="app-shell">
+  <header class="hud">
+    <div class="hud-left">
+      <span class="alert-badge"><span class="alert-dot"></span>Audit-Alarm</span>
+      <span class="brand">AKTE TECHSOLUTIONS // FREISING</span>
+    </div>
+    <div class="hud-right">
+      <span class="trust-pill" id="trustPill">🛡️ Vertrauen: <span id="trustVal">100</span> %</span>
+      <button class="timer-pill" id="timerBtn" onclick="toggleTimer()">⏱ <span id="timerText">45:00</span></button>
+      <button class="btn-archive" onclick="openArchive()">📂 Rechtsarchiv</button>
+    </div>
+  </header>
+
+  <nav class="nav-strip">
+    <button class="nav-tab active" id="nav-0" onclick="goView(0)">
+      <span class="nav-kicker">Prolog</span><span class="nav-name">Fallübersicht</span><span class="nav-digit">Start / Finale</span>
+    </button>
+    <button class="nav-tab" id="nav-1" onclick="goView(1)">
+      <span class="nav-kicker">Akte 01</span><span class="nav-name">Arbeitsmarkt</span><span class="nav-digit" id="nd-1">Ziffer: ?</span>
+    </button>
+    <button class="nav-tab" id="nav-2" onclick="goView(2)">
+      <span class="nav-kicker">Akte 02</span><span class="nav-name">Arbeitslosigkeit</span><span class="nav-digit" id="nd-2">Ziffer: ?</span>
+    </button>
+    <button class="nav-tab" id="nav-3" onclick="goView(3)">
+      <span class="nav-kicker">Akte 03</span><span class="nav-name">Bewerbung</span><span class="nav-digit" id="nd-3">Ziffer: ?</span>
+    </button>
+    <button class="nav-tab" id="nav-4" onclick="goView(4)">
+      <span class="nav-kicker">Akte 04</span><span class="nav-name">BBiG &amp; JArbSchG</span><span class="nav-digit" id="nd-4">Ziffer: ?</span>
+    </button>
+    <button class="nav-tab" id="nav-5" onclick="goView(5)">
+      <span class="nav-kicker">Akte 05</span><span class="nav-name">Insider X</span><span class="nav-digit" id="nd-5">Ziffer: ?</span>
+    </button>
+  </nav>
+
+  <!-- ==================== VIEW 0: PROLOG & FINALE ==================== -->
+  <section class="view active" id="view-0">
+    <div class="office-hero">
+      <svg viewBox="0 0 960 260" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Ermittlungsbüro TechSolutions bei Nacht">
+        <defs>
+          <linearGradient id="wallGrad" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#0b1636"/><stop offset="55%" stop-color="#11224a"/><stop offset="100%" stop-color="#082438"/>
+          </linearGradient>
+          <linearGradient id="winGlow" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#00f0ff" stop-opacity="0.72"/><stop offset="100%" stop-color="#14b8a6" stop-opacity="0.18"/>
+          </linearGradient>
+          <linearGradient id="screenGlow" x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0%" stop-color="#00f0ff"/><stop offset="100%" stop-color="#2dd4bf"/>
+          </linearGradient>
+          <radialGradient id="lampGlow" cx="50%" cy="50%" r="50%">
+            <stop offset="0%" stop-color="#d9f99d" stop-opacity="0.82"/><stop offset="55%" stop-color="#00f0ff" stop-opacity="0.18"/><stop offset="100%" stop-color="#00f0ff" stop-opacity="0"/>
+          </radialGradient>
+        </defs>
+        <rect width="960" height="260" fill="url(#wallGrad)"/>
+        <polygon points="0,206 960,206 960,260 0,260" fill="#070e21"/>
+        <line x1="0" y1="206" x2="960" y2="206" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="1.5"/>
+        <rect x="330" y="14" width="300" height="10" rx="4" fill="#00f0ff" opacity="0.9"/>
+        <rect x="38" y="38" width="155" height="134" rx="4" fill="#081a30" stroke="#00f0ff" stroke-width="3"/>
+        <rect x="46" y="46" width="139" height="118" fill="url(#winGlow)" opacity="0.55"/>
+        <rect x="58" y="110" width="24" height="54" fill="#081226"/>
+        <rect x="86" y="88" width="28" height="76" fill="#0b1733"/>
+        <rect x="120" y="102" width="36" height="62" fill="#081226"/>
+        <rect x="160" y="120" width="20" height="44" fill="#0b1733"/>
+        <circle cx="470" cy="52" r="19" fill="#0c1836" stroke="#00f0ff" stroke-width="2.5"/>
+        <line x1="470" y1="52" x2="470" y2="40" stroke="#00f0ff" stroke-width="2.5" stroke-linecap="round"/>
+        <line x1="470" y1="52" x2="460" y2="55" stroke="#ff2e88" stroke-width="2.5" stroke-linecap="round"/>
+        <g fill="#122342" stroke="#1e3a5f" stroke-width="1.5">
+          <rect x="275" y="82" width="108" height="124"/><rect x="388" y="82" width="108" height="124"/><rect x="501" y="82" width="108" height="124"/>
+        </g>
+        <rect x="650" y="44" width="145" height="104" rx="4" fill="#0e1e38" stroke="#00f0ff" stroke-opacity="0.7" stroke-width="2.5"/>
+        <rect x="665" y="60" width="24" height="25" fill="#1e3a5f" stroke="#00f0ff" stroke-width="1"/>
+        <rect x="742" y="58" width="32" height="23" fill="#1e3a5f" stroke="#ff2e88" stroke-width="1"/>
+        <rect x="698" y="106" width="30" height="25" fill="#1e3a5f" stroke="#fbbf24" stroke-width="1"/>
+        <line x1="677" y1="72" x2="758" y2="70" stroke="#ff2e88" stroke-width="1.5"/>
+        <line x1="758" y1="70" x2="713" y2="119" stroke="#00f0ff" stroke-width="1.5"/>
+        <line x1="677" y1="72" x2="713" y2="119" stroke="#fbbf24" stroke-width="1.5"/>
+        <rect x="832" y="38" width="90" height="168" fill="#071326" stroke="#00f0ff" stroke-width="2.5"/>
+        <ellipse cx="350" cy="176" rx="76" ry="48" fill="url(#lampGlow)"/>
+        <rect x="230" y="192" width="500" height="64" fill="#091329" stroke="#00f0ff" stroke-opacity="0.35" stroke-width="2"/>
+        <rect x="218" y="186" width="524" height="12" rx="3" fill="#122346"/>
+        <line x1="305" y1="186" x2="322" y2="142" stroke="#00f0ff" stroke-width="3"/>
+        <path d="M312,140 Q340,118 366,144 Z" fill="#1e3a5f" stroke="#d9f99d" stroke-width="1.5"/>
+        <rect x="498" y="106" width="184" height="94" rx="6" fill="#081226" stroke="#00f0ff" stroke-width="2.5"/>
+        <rect x="506" y="114" width="168" height="78" rx="3" fill="url(#screenGlow)" opacity="0.92"/>
+        <text x="590" y="146" text-anchor="middle" fill="#041524" font-family="monospace" font-size="13" font-weight="900">PERSONALBERICHT</text>
+        <text x="590" y="164" text-anchor="middle" fill="#041524" font-family="monospace" font-size="11.5" font-weight="800">[CODE: ? - ? - ? - ? - ?]</text>
+      </svg>
+      <div class="hero-overlay-caption">
+        <span class="mission-chip">● 5 AKTEN // WER IST INSIDER X?</span>
+        <span class="loc-chip">📍 TechSolutions Bayern GmbH // Nähe Freising City</span>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="case-code">Prolog // Freitag, 17:42 Uhr</span>
+          <h1>AKTE TECHSOLUTIONS – Der verschwundene Personalbericht</h1>
+          <p class="subtitle">Vor ein paar Jahren ist eine große Tech-Firma ganz in der Nähe von Freising plötzlich pleitegegangen, weil sie ihre Zahlen geschönt hat (Wirecard) – genau so ein Verdacht liegt jetzt bei TechSolutions vor. Kurz vor dem Audit sperrt <strong>Insider „X“</strong> den Server und hinterlässt fünf Akten auf Lukas' Dienst-iPad.</p>
+        </div>
+      </div>
+
+      <div class="wa-phone">
+        <div class="wa-top">
+          <div class="wa-avatar">LW</div>
+          <div><div class="wa-name">Lukas Weber (Azubi, 16)</div><div class="wa-status">online • Fachinformatiker @ TechSolutions</div></div>
+        </div>
+        <div class="wa-body">
+          <div class="wa-msg in">
+            Fatima, bei uns ist der Server rot! Ein anonymer „Insider X“ hat den Personalbericht gesperrt und diese Nachricht hinterlassen:
+            <span class="wa-meta">17:42 ✓✓</span>
+          </div>
+          <div class="wa-msg in" style="border-left:3px solid var(--pink);">
+            <em>„Schluss mit geschönten Zahlen und unfairen Regeln bei TechSolutions. Prüft alle vier Fallakten – und findet in Akte 05 anhand der Indizien heraus, wer von uns den Server wirklich gesperrt hat.“</em>
+            <span class="wa-meta">17:43 ✓✓</span>
+          </div>
+        </div>
+      </div>
+
+      <div style="display:flex; flex-wrap:wrap; gap:12px; align-items:center; justify-content:space-between; margin-top:14px;">
+        <div style="background:rgba(0,240,255,0.08); border:1px solid rgba(0,240,255,0.35); border-radius:10px; padding:10px 14px; font-size:0.86rem; color:#e0fbff; flex:1; min-width:260px;">
+          📄 <strong>Aktenblatt nicht vergessen!</strong> Legt euer gedrucktes <strong>Begleitblatt</strong> neben das iPad: Dort findet ihr zu jeder Akte kompakte <em>Ermittlungshinweise</em>, den <em>Master-Code-Tresor</em> zum Eintragen der Ziffern und die <em>Nachhak-Fragen</em> für eure Gedanken.<br>
+          <span style="color:var(--muted); font-size:0.8rem;">💡 Bei einer falschen Prüfung gibt es eine kurze 10-Sekunden-Pause mit Tipp (−5 % Vertrauen).</span>
+        </div>
+        <button class="btn-primary" onclick="goView(1)">▶ Akte 01 öffnen</button>
+      </div>
+    </div>
+
+    <!-- FINAL VERIFICATION -->
+    <div class="card" id="final-box">
+      <div class="card-header">
+        <div>
+          <span class="case-code">Abschluss-Verifizierung // Master-Terminal</span>
+          <h2>5-stelligen Beweiscode eingeben</h2>
+          <p class="subtitle">Tragt die fünf Ziffern aus Akte 01 bis Akte 05 ein, um den Bericht freizuschalten.</p>
+        </div>
+      </div>
+      <div class="code-row">
+        <input class="code-digit" id="fc-1" maxlength="1" inputmode="numeric" placeholder="–" oninput="autoNext(this,'fc-2')">
+        <input class="code-digit" id="fc-2" maxlength="1" inputmode="numeric" placeholder="–" oninput="autoNext(this,'fc-3')">
+        <input class="code-digit" id="fc-3" maxlength="1" inputmode="numeric" placeholder="–" oninput="autoNext(this,'fc-4')">
+        <input class="code-digit" id="fc-4" maxlength="1" inputmode="numeric" placeholder="–" oninput="autoNext(this,'fc-5')">
+        <input class="code-digit" id="fc-5" maxlength="1" inputmode="numeric" placeholder="–">
+      </div>
+      <div style="text-align:center;">
+        <button class="btn-primary btn-pink" data-lockable="1" onclick="verifyFinalCode()">🔓 Personalbericht entschlüsseln</button>
+      </div>
+      <div class="fb" id="final-fb"></div>
+
+      <div class="mission-passed" id="mission-passed">
+        <div style="text-align:center;">
+          <div class="gta-stamp">FALL GELÖST // AUDIT-ABSCHLUSSBERICHT</div>
+          <h3 style="font-size:1.22rem; margin-bottom:6px;">Alle fünf Akten entschlüsselt &amp; Insider X überführt</h3>
+          <p style="font-size:0.86rem; color:var(--muted); margin-bottom:14px;">
+            Verbleibender Vertrauenswert eures Prüfteams: <strong id="finalTrustOut" style="color:#34d399;">100 %</strong>
+          </p>
+        </div>
+
+        <table class="mini-tbl" style="margin-bottom:14px;">
+          <tr><th>Akte</th><th>Zentraler Befund / Beweislage</th><th>Status</th></tr>
+          <tr><td><strong>Akte 01</strong><br><span style="color:var(--muted);font-size:0.78rem;">Arbeitsmarkt</span></td><td>LinkedIn-Post widerlegt: Die ALQ in Freising stieg von <strong>3,0 % (2024, Vollbeschäftigung)</strong> auf <strong>5,2 % (2026, Unterbeschäftigung)</strong>. Schüler ohne Suchabsicht zählen laut § 16 SGB III nicht.</td><td style="color:#34d399;font-weight:800;">Belegt</td></tr>
+          <tr><td><strong>Akte 02</strong><br><span style="color:var(--muted);font-size:0.78rem;">Arbeitslosigkeit</span></td><td>4 Schicksale sauber getrennt: friktionell (gering), saisonal (planbar), konjunkturell + Kurzarbeit (hoch), strukturell durch KI + EU-Freizügigkeit (existenziell).</td><td style="color:#34d399;font-weight:800;">Belegt</td></tr>
+          <tr><td><strong>Akte 03</strong><br><span style="color:var(--muted);font-size:0.78rem;">Bewerbung</span></td><td>3 Fehler in Bens E-Mail entdeckt (unseriöse Adresse, 5 Word-Dateien, falscher Lebenslauf-Aufbau), 6 Skills ins Eisberg-Modell &amp; Mappen-Reihenfolge geklärt.</td><td style="color:#34d399;font-weight:800;">Belegt</td></tr>
+          <tr><td><strong>Akte 04</strong><br><span style="color:var(--muted);font-size:0.78rem;">BBiG &amp; JArbSchG</span></td><td>Lukas vor unwirksamer WhatsApp-Kündigung bewahrt (§ 22 BBiG), 5 Pflichten-Paare (§§ 13–16 BBiG) &amp; 3 Verstöße im Schichtplan (§§ 9, 11, 13 JArbSchG) gesichert.</td><td style="color:#34d399;font-weight:800;">Belegt</td></tr>
+          <tr><td><strong>Akte 05</strong><br><span style="color:var(--muted);font-size:0.78rem;">Täterprofil</span></td><td><strong>Insider X = Abteilungsleiter Stefan Keller</strong> (Adminrechte, Login 17:39 Uhr, Motiv: Schicht-Memo vertuschen). <em>Entlastet:</em> Markus Schneider (Alibi: Rückflug Berlin) &amp; Ben Weber (Falschspur: Ladekabel/Bewerbung um 17:35 Uhr, aber keine Adminrechte &amp; Login fehlgeschlagen).</td><td style="color:#34d399;font-weight:800;">Überführt</td></tr>
+        </table>
+
+        <div class="arch-box amber" style="margin-bottom:12px;">
+          <h4>🗣️ Impulsfrage für das Plenum</h4>
+          <p style="color:#fef3c7; font-size:0.88rem; margin:0;">
+            <em>„Hätte euch das Indizien-Board beinahe auf die falsche Fährte (Ben Weber) gelockt? Und mal ehrlich: Wenn ihr als Azubi merkt, dass ein Vorgesetzter gegen Gesetze verstößt – an wen würdet ihr euch wenden (Eltern, Betriebsrat, Berufsschule, IHK)?“</em>
+          </p>
+        </div>
+
+        <div class="arch-box" style="margin-bottom:14px; border-left-color:var(--pink);">
+          <h4 style="color:#ff8bc0;">🎓 Ausblick: Wie geht es nach der Realschule weiter? (Ausbildung vs. Studium)</h4>
+          <p style="color:#e2f6ff; font-size:0.88rem; margin:0;">
+            <em>„Nach dem ganzen Stress bei TechSolutions fragt sich Lukas: ‚War die duale Ausbildung für mich wirklich der richtige Weg – oder wäre ein Studium nicht besser gewesen?‘ – Notiert jetzt eure spontane Einschätzung unten auf <strong>Seite 2 eures Aktenblatts (Pro Ausbildung vs. Pro Studium)</strong>, bevor wir das Video starten!“</em>
+          </p>
+        </div>
+
+        <div class="wa-phone" style="max-width:560px; margin:0 auto;">
+          <div class="wa-top">
+            <div class="wa-avatar">LW</div>
+            <div><div class="wa-name">Lukas Weber</div><div class="wa-status">online • TechSolutions Freising</div></div>
+          </div>
+          <div class="wa-body">
+            <div class="wa-msg in">
+              Richtig stark abgeliefert! Alles ist sauber belegt – und Ben kann sogar wieder aufatmen. Ich frag mich jetzt nur noch, ob ich nach dem Übernahme-Gespräch hier bleibe oder doch noch studiere… Schreibt euer Fazit auf den Bogen! 🙌
+              <span class="wa-meta">jetzt ✓✓</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 1: AKTE 1 ARBEITSMARKT ==================== -->
+  <section class="view" id="view-1">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="case-code">Akte 01 // Arbeitsmarkt-Vergleich 2024 vs. 2026</span>
+          <h2>Widerspruch im Freisinger Arbeitsmarkt-Report</h2>
+        </div>
+        <button class="hint-btn" onclick="toggleHint('h1')">🔍 Interne Notiz</button>
+      </div>
+      <div class="story-bar">
+        <strong>Spur 01 – Widerspruchs-Check: Zwei Dokumente nebeneinander</strong><span style="display:block;font-size:0.8rem;color:#7dd3fc;margin-top:3px;">📄 Tipp: Lesehilfe zur ALQ &amp; Abgrenzung findet ihr auch auf eurem <strong>Aktenblatt (Seite 1)</strong>.</span>
+        Vergleicht den öffentlichen Post der Geschäftsführung mit den echten Regionalzahlen. Berechnet beide Quoten (2024 &amp; 2026) selbst – eine Schritt-für-Schritt-Rechenhilfe findet ihr im <strong>Rechtsarchiv</strong>!
+      </div>
+      <div class="contra-grid">
+        <div class="doc-card public">
+          <span class="doc-kicker">🌐 Öffentlicher LinkedIn-Post (TechSolutions)</span>
+          „Unser Arbeitsmarkt in Freising ist seit Jahren völlig unverändert – bei übervoller Bewerberlage sind Lohnerhöhungen wirtschaftlich nicht darstellbar.“
+        </div>
+        <div class="doc-card leak">
+          <span class="doc-kicker">🔒 Internes Datenblatt Freising (60.000 Erwerbspersonen)</span>
+          <strong>2024:</strong> 1.800 registrierte Arbeitslose<br>
+          <strong>2026:</strong> 3.120 registrierte Arbeitslose
+        </div>
+      </div>
+      <div class="hint-box" id="h1">
+        <strong>Interne Notiz:</strong> <code>ALQ = Registrierte Arbeitslose ÷ Zivile Erwerbspersonen × 100</code>. Schaut im Rechtsarchiv oben rechts in die Schritt-für-Schritt-Rechenhilfe und die Tabelle zu Über-, Voll- und Unterbeschäftigung!
+      </div>
+
+      <h3>Teil A – 6 Einflussfaktoren sortieren</h3>
+      <div class="sort-grid" id="a1-sort"></div>
+      <div class="fb" id="a1a-fb"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border-dim); margin:18px 0;">
+
+      <h3>Teil B – Blindes Preis-Mengen-Diagramm</h3>
+      <div class="diag-wrap">
+        <div class="svg-box">
+          <svg id="mktSvg" viewBox="0 0 420 260" width="100%" xmlns="http://www.w3.org/2000/svg">
+            <line x1="48" y1="224" x2="395" y2="224" stroke="#64748b" stroke-width="2"/>
+            <line x1="48" y1="224" x2="48" y2="20" stroke="#64748b" stroke-width="2"/>
+            <text x="14" y="34" fill="#cbd5e1" font-size="12" font-family="monospace" font-weight="700">Lohn</text>
+            <text x="310" y="246" fill="#cbd5e1" font-size="12" font-family="monospace" font-weight="700">Arbeitsmenge</text>
+            <g stroke="rgba(148,163,184,0.12)" stroke-width="1">
+              <line x1="48" y1="74" x2="390" y2="74"/><line x1="48" y1="124" x2="390" y2="124"/><line x1="48" y1="174" x2="390" y2="174"/>
+              <line x1="130" y1="24" x2="130" y2="224"/><line x1="218" y1="24" x2="218" y2="224"/><line x1="306" y1="24" x2="306" y2="224"/>
+            </g>
+            <line x1="78" y1="204" x2="358" y2="44" stroke="#00f0ff" stroke-width="3.2"/>
+            <text x="364" y="48" fill="#00f0ff" font-size="14" font-weight="900">A</text>
+            <line x1="78" y1="44" x2="358" y2="204" stroke="#ff2e88" stroke-width="3.2"/>
+            <text x="364" y="208" fill="#ff2e88" font-size="14" font-weight="900">N</text>
+            <line id="wageLine" x1="48" y1="76" x2="388" y2="76" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="6 4"/>
+            <circle id="dotA" cx="302" cy="76" r="5" fill="#00f0ff"/>
+            <circle id="dotN" cx="134" cy="76" r="5" fill="#ff2e88"/>
+            <text id="wageLabel" x="56" y="69" fill="#cbd5e1" font-size="11" font-family="monospace" font-weight="800">Lohn W</text>
+          </svg>
+        </div>
+        <div class="slider-panel">
+          <label for="wageSlider" style="font-size:0.84rem; font-weight:800; color:var(--cyan);">Schnittpunkt (Vollbeschäftigung) einstellen:</label>
+          <input type="range" id="wageSlider" min="12" max="88" value="24" oninput="updateDiagramBlind(this.value)">
+          <div style="font-family:var(--mono); font-size:0.79rem; color:var(--muted); margin-bottom:10px;">Position: <strong id="wageValTxt" style="color:#fff;">24</strong> (12–88)</div>
+          <label style="font-size:0.82rem; display:block; margin-bottom:4px;">1. Oberhalb des Schnittpunkts herrscht:</label>
+          <select id="qHighWage" class="ctrl" style="width:100%; margin-bottom:8px;">
+            <option value="">Bitte wählen…</option>
+            <option value="unter">Unterbeschäftigung (A &gt; N)</option>
+            <option value="ueber">Überbeschäftigung (A &lt; N)</option>
+          </select>
+          <label style="font-size:0.82rem; display:block; margin-bottom:4px;">2. Bei Überbeschäftigung tendieren Löhne dazu:</label>
+          <select id="qWageTrend" class="ctrl" style="width:100%; margin-bottom:10px;">
+            <option value="">Bitte wählen…</option>
+            <option value="sinken">zu sinken / stagnieren</option>
+            <option value="steigen">stark zu steigen</option>
+          </select>
+          <button class="btn-primary" data-lockable="1" style="width:100%;" onclick="confirmAkte1B()">✓ Diagramm prüfen</button>
+          <div class="fb" id="a1b-fb"></div>
+        </div>
+      </div>
+
+      <hr style="border:none; border-top:1px solid var(--border-dim); margin:18px 0;">
+
+      <h3>Teil C – Vergleichsrechnung 2024 vs. 2026 &amp; § 16 SGB III</h3>
+      <table class="mini-tbl">
+        <tr><th>Jahr</th><th>Reg. Arbeitslose</th><th>Erwerbspersonen</th><th>Eure ALQ (%)</th><th>Beschäftigungsgrad</th></tr>
+        <tr>
+          <td><strong>2024</strong></td><td>1.800</td><td>60.000</td>
+          <td><input class="input-inline" id="alq24" inputmode="decimal" placeholder="?" style="width:68px;"> %</td>
+          <td><select id="gr24" class="ctrl"><option value="">Wählen…</option><option value="ueber">Überbeschäftigung</option><option value="voll">Vollbeschäftigung</option><option value="unter">Unterbeschäftigung</option></select></td>
+        </tr>
+        <tr>
+          <td><strong>2026</strong></td><td>3.120</td><td>60.000</td>
+          <td><input class="input-inline" id="alq26" inputmode="decimal" placeholder="?" style="width:68px;"> %</td>
+          <td><select id="gr26" class="ctrl"><option value="">Wählen…</option><option value="ueber">Überbeschäftigung</option><option value="voll">Vollbeschäftigung</option><option value="unter">Unterbeschäftigung</option></select></td>
+        </tr>
+      </table>
+      <div class="sort-grid" style="margin:12px 0;">
+        <div class="sort-item">
+          <div class="sort-label" style="font-size:0.84rem;">„Ein 15-jähriger Schüler ohne Suchabsicht zählt offiziell als arbeitslos.“</div>
+          <div class="seg-btns"><button class="seg-btn" id="m1-t" onclick="pickMyth(1,true)">Stimmt</button><button class="seg-btn" id="m1-f" onclick="pickMyth(1,false)">Falsch</button></div>
+        </div>
+        <div class="sort-item">
+          <div class="sort-label" style="font-size:0.84rem;">„TechSolutions behauptet, der Markt sei ‚unverändert‘ – stimmt das angesichts von 2024 → 2026?“</div>
+          <div class="seg-btns"><button class="seg-btn" id="m2-t" onclick="pickMyth(2,true)">Stimmt</button><button class="seg-btn" id="m2-f" onclick="pickMyth(2,false)">Widerlegt</button></div>
+        </div>
+      </div>
+      <button class="btn-primary" data-lockable="1" onclick="checkAkte1C()">Teil C auswerten</button>
+      <div class="fb" id="a1c-fb"></div>
+
+      <div class="digit-unlock" id="unlock-1">
+        <div><strong style="color:#6ee7b7;">✓ Akte 01 gelöst! 2024 = 3 % (Vollbeschäftigung) → 2026 = 5,2 % (Unterbeschäftigung).</strong><div style="font-size:0.84rem; color:#d8e5f8; margin-top:3px;">📄 <strong>Aktenblatt:</strong> Tragt Ziffer <strong>3</strong> in euren Master-Code-Tresor (A1) ein und notiert eure Antwort zur Frage <em>„Zum Nachhaken?“</em>!</div></div>
+        <div class="digit-big">3</div>
+        <button class="btn-primary" onclick="goView(2)">Weiter → Akte 02</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: AKTE 2 ARBEITSLOSIGKEIT + FOLGEN-PROTOKOLL ==================== -->
+  <section class="view" id="view-2">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="case-code">Akte 02 // 4 WhatsApp-Verhöre + Folgen-Protokoll</span>
+          <h2>Arbeitslosigkeit, Maßnahmen &amp; Belastung</h2>
+        </div>
+        <button class="hint-btn" onclick="toggleHint('h2')">🔍 Interne Notiz</button>
+      </div>
+      <div class="story-bar">
+        <strong>Spur 02 – Schicksale im TechSolutions-Umfeld</strong><span style="display:block;font-size:0.8rem;color:#7dd3fc;margin-top:3px;">📄 Tipp: Erkennungshilfe &amp; Ziel-Unterscheidung stehen auf eurem <strong>Aktenblatt (Seite 1)</strong>.</span>
+        Löst alle 4 zweistufigen WhatsApp-Chats (Form + Dauer/Maßnahme) und füllt danach unten das <strong>Folgen- &amp; Belastungs-Protokoll</strong> aus!
+      </div>
+      <div class="hint-box" id="h2">
+        <strong>Interne Notiz:</strong> Achtet darauf, ob jemand <em>nur kurz sucht</em> (gering), <em>eine geplante Winterpause</em> hat (planbar), durch <em>Rezession</em> betroffen ist (hoch) oder den Beruf <em>dauerhaft durch KI verliert</em> (existenziell).
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="c2t-0" onclick="openChat(0)">1. Sarah (Büro)</button>
+        <button class="sub-tab" id="c2t-1" onclick="openChat(1)">2. Markus (Bau)</button>
+        <button class="sub-tab" id="c2t-2" onclick="openChat(2)">3. Tom (Partnerfirma)</button>
+        <button class="sub-tab" id="c2t-3" onclick="openChat(3)">4. Elena (KI-Wechsel)</button>
+      </div>
+      <div id="chatContainer"></div>
+      <div class="fb" id="a2-fb"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border-dim); margin:18px 0;">
+
+      <h3>Folgen- &amp; Belastungs-Protokoll</h3>
+      <table class="mini-tbl">
+        <tr><th>Person</th><th>Einschätzung der Belastung</th><th>Wichtigste Auswirkung / Risiko</th></tr>
+        <tr>
+          <td><strong>Sarah</strong> (Friktionell)</td>
+          <td><select id="bp-0" class="ctrl"><option value="">Wählen…</option><option value="gering">gering</option><option value="planbar">planbar</option><option value="hoch">hoch</option><option value="existenziell">existenziell</option></select></td>
+          <td>Kurze Suchphase; finanziell meist gut überbrückbar</td>
+        </tr>
+        <tr>
+          <td><strong>Markus</strong> (Saisonal)</td>
+          <td><select id="bp-1" class="ctrl"><option value="">Wählen…</option><option value="gering">gering</option><option value="planbar">planbar</option><option value="hoch">hoch</option><option value="existenziell">existenziell</option></select></td>
+          <td>Jährlich wiederkehrend im Winter; Einkommensschwankung</td>
+        </tr>
+        <tr>
+          <td><strong>Tom</strong> (Konjunkturell)</td>
+          <td><select id="bp-2" class="ctrl"><option value="">Wählen…</option><option value="gering">gering</option><option value="planbar">planbar</option><option value="hoch">hoch</option><option value="existenziell">existenziell</option></select></td>
+          <td>Unsicherheit &amp; geringerer Lohn trotz Kurzarbeitergeld</td>
+        </tr>
+        <tr>
+          <td><strong>Elena</strong> (Strukturell)</td>
+          <td><select id="bp-3" class="ctrl"><option value="">Wählen…</option><option value="gering">gering</option><option value="planbar">planbar</option><option value="hoch">hoch</option><option value="existenziell">existenziell</option></select></td>
+          <td>Dauerhafter Jobverlust → Umschulung / sozialer &amp; psychischer Druck</td>
+        </tr>
+      </table>
+      <button class="btn-primary" data-lockable="1" onclick="checkBelastung()">Belastungs-Protokoll prüfen</button>
+      <div class="fb" id="a2b-fb"></div>
+
+      <div class="digit-unlock" id="unlock-2">
+        <div><strong style="color:#6ee7b7;">✓ Akte 02 komplett gelöst!</strong><div style="font-size:0.84rem; color:#d8e5f8; margin-top:3px;">📄 <strong>Aktenblatt:</strong> Tragt Ziffer <strong>6</strong> in den Master-Code-Tresor (A2) ein und beantwortet die <em>Nachhak-Frage</em> zu KI &amp; Kurzarbeit!</div></div>
+        <div class="digit-big">6</div>
+        <button class="btn-primary" onclick="goView(3)">Weiter → Akte 03</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: AKTE 3 BEWERBUNG ==================== -->
+  <section class="view" id="view-3">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="case-code">Akte 03 // Bewerbungs-Leak &amp; Eisberg-Modell</span>
+          <h2>Bens Entwurf ohne Markierungshilfe prüfen</h2>
+        </div>
+        <button class="hint-btn" onclick="toggleHint('h3')">🔍 Interne Notiz</button>
+      </div>
+      <div class="story-bar">
+        <strong>Spur 03 – Fund auf dem geteilten Azubi-Rechner</strong><span style="display:block;font-size:0.8rem;color:#7dd3fc;margin-top:3px;">📄 Tipp: E-Mail-Falle &amp; Eisberg-Merkregel findet ihr auf eurem <strong>Aktenblatt (Seite 1)</strong>.</span>
+        Nichts ist vormarkiert: Lest Bens E-Mail Zeile für Zeile durch und findet die <strong>3 echten Fehler</strong>. Danach folgen Eisberg-Check und Mappen-Reihenfolge.
+      </div>
+      <div class="hint-box" id="h3">
+        <strong>Interne Notiz:</strong> Prüft Absender-Adresse, Dateiformat im Anhang (PDF vs. Word) und zeitliche Reihenfolge im Lebenslauf (antichronologisch = Aktuellstes zuerst).
+      </div>
+
+      <h3>Teil A – 3 Fehler in Bens E-Mail anklicken</h3>
+      <div class="email-doc">
+        <div class="email-row"><strong>Von:</strong> <span class="mail-part" onclick="clickMailPart(this, true, 'Unseriöse Absender-E-Mail!')">GamerKing_Ben11@trashmail.de</span></div>
+        <div class="email-row"><strong>An:</strong> <span class="mail-part" onclick="clickMailPart(this, false, 'Korrekte Firmenadresse.')">bewerbung@techsolutions-freising.de</span></div>
+        <div class="email-row"><strong>Betreff:</strong> <span class="mail-part" onclick="clickMailPart(this, false, 'Präziser Betreff.')">Bewerbung um einen Ausbildungsplatz als Fachinformatiker – Ben Weber</span></div>
+        <hr style="border:none; border-top:1px solid rgba(148,163,184,0.22); margin:10px 0;">
+        <div class="email-row"><span class="mail-part" onclick="clickMailPart(this, false, 'Höfliche Anrede.')">Sehr geehrte Frau Schneider,</span></div>
+        <div class="email-row"><span class="mail-part" onclick="clickMailPart(this, false, 'Korrekter kurzer Begleittext.')">anbei sende ich Ihnen meine vollständigen Bewerbungsunterlagen für eine Ausbildung ab September. Über ein persönliches Gespräch freue ich mich sehr. Mit freundlichen Grüßen, Ben Weber</span></div>
+        <div class="email-row" style="margin-top:8px;"><strong>Anhänge:</strong> <span class="mail-part" onclick="clickMailPart(this, true, 'Alle Dokumente gehören gebündelt in EINE einzige PDF-Datei!')">5 einzelne Word-Dateien (Anschreiben.docx, Lebenslauf.docx, Zeugnis1–3.docx)</span></div>
+        <div class="email-row" style="margin-top:8px;"><strong>Auszug Lebenslauf:</strong> <span class="mail-part" onclick="clickMailPart(this, true, 'Lebenslauf muss antichronologisch aufgebaut sein!')">2017–2021 Grundschule → 2021–heute Realschule → Nov. 2026 Praktikum</span></div>
+      </div>
+      <div class="fb" id="a3a-fb"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border-dim); margin:18px 0;">
+
+      <h3>Teil B – Eisberg-Check (6 Kompetenzen)</h3>
+      <div class="sort-grid" id="a3-skills"></div>
+      <div class="fb" id="a3b-fb"></div>
+
+      <hr style="border:none; border-top:1px solid var(--border-dim); margin:18px 0;">
+
+      <h3>Teil C – Reihenfolge der Bewerbungsmappe</h3>
+      <div class="order-pool" id="orderPool"></div>
+      <div class="order-seq" id="orderSeq"><span style="color:var(--muted);">Noch nichts ausgewählt…</span></div>
+      <div style="display:flex; gap:8px;">
+        <button class="seg-btn" style="max-width:160px;" onclick="resetOrder()">↺ Zurücksetzen</button>
+        <button class="btn-primary" data-lockable="1" onclick="checkOrder()">Reihenfolge prüfen</button>
+      </div>
+      <div class="fb" id="a3c-fb"></div>
+
+      <div class="digit-unlock" id="unlock-3">
+        <div><strong style="color:#6ee7b7;">✓ Akte 03 gelöst!</strong><div style="font-size:0.84rem; color:#d8e5f8; margin-top:3px;">📄 <strong>Aktenblatt:</strong> Tragt Ziffer <strong>5</strong> in den Master-Code-Tresor (A3) ein und notiert eure Gedanken zur <em>Nachhak-Frage</em> (Note 3 vs. Note 1)!</div></div>
+        <div class="digit-big">5</div>
+        <button class="btn-primary" onclick="goView(4)">Weiter → Akte 04</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: AKTE 4 BBIG & JARBSCHG ==================== -->
+  <section class="view" id="view-4">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="case-code">Akte 04 // Beweissicherung (BBiG &amp; JArbSchG)</span>
+          <h2>Kündigung, Pflichten-Spiegel &amp; Schichtplan-Widerspruch</h2>
+        </div>
+        <button class="hint-btn" onclick="toggleHint('h4')">🔍 Interne Notiz</button>
+      </div>
+      <div class="story-bar">
+        <strong>Spur 04 – Zwei Dokumente widersprechen sich</strong><span style="display:block;font-size:0.8rem;color:#7dd3fc;margin-top:3px;">📄 Tipp: Kündigungs-Falle (§ 22 BBiG) &amp; Schichtplan-Check (§§ 9, 11, 13 JArbSchG) stehen auf eurem <strong>Aktenblatt (Seite 2)</strong>.</span>
+        Vergleicht vor dem Schichtplan-Audit den offiziellen Post mit dem geleakten Schicht-Memo – und merkt euch, <em>von wem</em> das Memo stammt (wichtig für Akte 05!).
+      </div>
+      <div class="hint-box" id="h4">
+        <strong>Interne Notiz:</strong> Prüft in Tab 3 genau: § 9 (keine Arbeit vor Berufsschule vor 9:00 Uhr), § 11 (&gt;6 Std. = mind. 60 Min. Pause) und § 13 (mind. 12 Std. ununterbrochene Freizeit).
+      </div>
+
+      <div class="sub-tabs">
+        <button class="sub-tab active" id="t4-0" onclick="openTab4(0)">Tab 1: WhatsApp-Kündigung</button>
+        <button class="sub-tab" id="t4-1" onclick="openTab4(1)">Tab 2: Spiegelbild-Check</button>
+        <button class="sub-tab" id="t4-2" onclick="openTab4(2)">Tab 3: Widerspruch &amp; Schichtplan</button>
+      </div>
+
+      <div id="tab4-panel-0">
+        <div class="wa-phone">
+          <div class="wa-top"><div class="wa-avatar pink">LW</div><div><div class="wa-name">Lukas Weber (16, 2. Lehrjahr)</div><div class="wa-status">online</div></div></div>
+          <div class="wa-body" id="lukasChatBody">
+            <div class="wa-msg in">Ich hab keinen Bock mehr auf dieses Chaos! Ich kündige jetzt per WhatsApp fristlos und komme morgen nicht mehr.<span class="wa-meta">18:05 ✓✓</span></div>
+          </div>
+        </div>
+        <div class="wa-replies" id="lukasReplies"></div>
+        <div class="fb" id="t4-fb-0"></div>
+      </div>
+
+      <div id="tab4-panel-1" style="display:none;">
+        <div class="match-grid">
+          <div class="match-col"><h4>Pflichten Azubi (§ 13 BBiG)</h4><div id="match-left"></div></div>
+          <div class="match-col"><h4>Pflichten Betrieb (§§ 14–16 BBiG)</h4><div id="match-right"></div></div>
+        </div>
+        <div class="fb" id="t4-fb-1"></div>
+      </div>
+
+      <div id="tab4-panel-2" style="display:none;">
+        <div class="contra-grid">
+          <div class="doc-card public">
+            <span class="doc-kicker">🌐 Karriere-Seite TechSolutions</span>
+            „Bei uns genießen alle jugendlichen Azubis vorbildliche Pausen, volle Nachtruhe und perfekte Vereinbarkeit mit der Berufsschule.“
+          </div>
+          <div class="doc-card leak">
+            <span class="doc-kicker">🔒 Geleaktes Schicht-Memo (Abteilungsleiter Herr Keller)</span>
+            „Wegen des Audits am Montag drückt die Lieferung durch – Lukas (16) soll einfach früher kommen und nach 20 Uhr noch nacharbeiten!“
+          </div>
+        </div>
+        <div id="shiftAuditList"></div>
+        <button class="btn-primary" data-lockable="1" onclick="checkShiftAudit()">Gesamten Schichtplan auswerten</button>
+        <div class="fb" id="t4-fb-2"></div>
+      </div>
+
+      <div class="digit-unlock" id="unlock-4">
+        <div><strong style="color:#6ee7b7;">✓ Akte 04 komplett gesichert!</strong><div style="font-size:0.84rem; color:#d8e5f8; margin-top:3px;">📄 <strong>Aktenblatt:</strong> Tragt Ziffer <strong>8</strong> in den Master-Code-Tresor (A4) ein und nennt unter <em>„Zum Nachhaken?“</em> mindestens 2 Anlaufstellen!</div></div>
+        <div class="digit-big">8</div>
+        <button class="btn-primary" onclick="goView(5)">Weiter → Akte 05 (Insider X)</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 5: AKTE 5 – WER IST INSIDER X? ==================== -->
+  <section class="view" id="view-5">
+    <div class="card">
+      <div class="card-header">
+        <div>
+          <span class="case-code">Akte 05 // Krimi-Finale &amp; Indizien-Board (Erweitert)</span>
+          <h2>Wer ist Insider „X“? – Vorsicht vor Falschspuren!</h2>
+        </div>
+        <button class="hint-btn" onclick="toggleHint('h5')">🔍 Interne Notiz</button>
+      </div>
+      <div class="story-bar">
+        <strong>Spur 05 – Drei Verdächtige, zwei Motive und eine heiße Falschspur</strong><span style="display:block;font-size:0.8rem;color:#7dd3fc;margin-top:3px;">📄 Tipp: Nutzt die 3-Punkte-Ermittler-Regel auf eurem <strong>Aktenblatt (Seite 2)</strong>.</span>
+        Am Freitag um 17:42 Uhr wurde der Server gesperrt. Diesmal ist es kniffliger: Alle drei Personen haben eine Verbindung zu den bisherigen Akten – selbst <strong>Ben Weber</strong> wirkt auf den ersten Blick verdächtig! Prüft Zugriffsrechte, Zeitstempel und Motiv genau.
+      </div>
+      <div class="hint-box" id="h5">
+        <strong>Interne Notiz:</strong> Ein Motiv allein reicht vor Gericht nicht aus! Schaut bei <em>Ben Weber</em> genau auf das IT-Zugriffsprotokoll (hatte er überhaupt Adminrechte?) und bei <em>Markus Schneider</em> auf sein Flug-Alibi. Nur bei einer Person treffen <strong>Adminrechte + Anwesenheit um 17:42 Uhr + konkretes Vertuschungsmotiv</strong> zusammen.
+      </div>
+
+      <div class="suspect-grid">
+        <div class="suspect-card" id="sc-gf">
+          <div class="suspect-name">Markus Schneider</div>
+          <span class="suspect-role">Geschäftsführer</span>
+          <ul>
+            <li><strong>Zugriff:</strong> Vollständige Adminrechte im gesamten System</li>
+            <li><strong>17:42 Uhr:</strong> Nachweislich auf dem Rückflug aus Berlin (Abflug 17:10 Uhr, Bordkarte liegt vor; kein VPN-Login von außen)</li>
+            <li><strong>Motiv:</strong> Ärgert sich über Kritik am LinkedIn-Post (Akte 01) – würde aber kaum sein eigenes Quartals-Audit sabotieren</li>
+          </ul>
+        </div>
+        <div class="suspect-card" id="sc-al">
+          <div class="suspect-name">Stefan Keller</div>
+          <span class="suspect-role">Abteilungsleiter</span>
+          <ul>
+            <li><strong>Zugriff:</strong> Adminrechte für Personal- &amp; Schichtordner</li>
+            <li><strong>17:42 Uhr:</strong> Zuletzt um 17:39 Uhr an seinem Büro-PC eingeloggt, Gebäude erst um 17:58 Uhr verlassen</li>
+            <li><strong>Motiv:</strong> Von ihm stammt das geleakte Schicht-Memo aus Akte 04 (§§ 9, 11, 13 JArbSchG) – er fürchtet den Ärger beim Audit</li>
+          </ul>
+        </div>
+        <div class="suspect-card" id="sc-pr">
+          <div class="suspect-name">Ben Weber</div>
+          <span class="suspect-role">Schülerpraktikant (15)</span>
+          <ul>
+            <li><strong>Zugriff:</strong> Eingeschränkter Gast-Account – IT-Log zeigt 17:36 Uhr: <em>„Zugriff verweigert: keine Adminrechte“</em></li>
+            <li><strong>17:42 Uhr:</strong> Um 15:30 Uhr abgestempelt, aber um <strong>17:35 Uhr noch einmal im Gebäude</strong> (vergessenes Ladekabel geholt)</li>
+            <li><strong>Motiv (Falschspur):</strong> Hatte Frust, weil seine fehlerhafte Bewerbung (Akte 03) aussortiert wurde, und kennt sich privat gut mit IT/Python aus</li>
+          </ul>
+        </div>
+      </div>
+
+      <h3>Teil A – Ausschluss-Tabelle (Adminrechte, Anwesenheit &amp; Motiv)</h3>
+      <table class="mini-tbl">
+        <tr><th>Verdächtige Person</th><th>Adminrechte?</th><th>17:42 Uhr im Büro?</th><th>Schlüssig überführt?</th></tr>
+        <tr>
+          <td><strong>Markus Schneider</strong> (GF)</td>
+          <td><select id="in-gf-1" class="ctrl"><option value="">?</option><option value="ja">Ja</option><option value="nein">Nein</option></select></td>
+          <td><select id="in-gf-2" class="ctrl"><option value="">?</option><option value="ja">Ja</option><option value="nein">Nein</option></select></td>
+          <td><select id="in-gf-3" class="ctrl"><option value="">?</option><option value="aus">Ausgeschlossen</option><option value="x">Insider X</option></select></td>
+        </tr>
+        <tr>
+          <td><strong>Stefan Keller</strong> (Abt.-Leiter)</td>
+          <td><select id="in-al-1" class="ctrl"><option value="">?</option><option value="ja">Ja</option><option value="nein">Nein</option></select></td>
+          <td><select id="in-al-2" class="ctrl"><option value="">?</option><option value="ja">Ja</option><option value="nein">Nein</option></select></td>
+          <td><select id="in-al-3" class="ctrl"><option value="">?</option><option value="aus">Ausgeschlossen</option><option value="x">Insider X</option></select></td>
+        </tr>
+        <tr>
+          <td><strong>Ben Weber</strong> (Praktikant)</td>
+          <td><select id="in-pr-1" class="ctrl"><option value="">?</option><option value="ja">Ja</option><option value="nein">Nein</option></select></td>
+          <td><select id="in-pr-2" class="ctrl"><option value="">?</option><option value="ja">Ja</option><option value="nein">Nein</option></select></td>
+          <td><select id="in-pr-3" class="ctrl"><option value="">?</option><option value="aus">Ausgeschlossen</option><option value="x">Insider X</option></select></td>
+        </tr>
+      </table>
+
+      <div class="sort-grid" style="margin:12px 0;">
+        <div class="sort-item">
+          <div class="sort-label" style="font-size:0.86rem;">Teil B – Falschspur entkräften: Warum war es trotz Frust &amp; Anwesenheit um 17:35 Uhr <em>nicht</em> Ben Weber?</div>
+          <select id="benClear" class="ctrl" style="width:100%;">
+            <option value="">Bitte wählen…</option>
+            <option value="alibi">Er war um 17:35 Uhr gar nicht in Freising</option>
+            <option value="admin">Er hatte nur einen Gast-Account ohne Adminrechte – laut IT-Log schlug sein Zugriff um 17:36 Uhr fehl</option>
+            <option value="age">Als 15-Jähriger darf er grundsätzlich keinen PC benutzen</option>
+          </select>
+        </div>
+        <div class="sort-item">
+          <div class="sort-label" style="font-size:0.86rem;">Teil C – Hauptbeweis: Welches Indiz überführt den echten Insider „X“?</div>
+          <select id="inReason" class="ctrl" style="width:100%;">
+            <option value="">Bitte wählen…</option>
+            <option value="memo">Adminrechte + Login 17:39 Uhr + das geleakte Schicht-Memo (§§ 9, 11, 13 JArbSchG) stammt von ihm</option>
+            <option value="mail">Er hat die Bewerbung von Ben mit trashmail.de geschrieben</option>
+            <option value="wetter">Er ist schuld am Winter-Baustopp von Markus</option>
+          </select>
+        </div>
+      </div>
+
+      <button class="btn-primary" data-lockable="1" onclick="checkInsider()">🔎 Indizien-Board auswerten</button>
+      <div class="fb" id="a5-fb"></div>
+
+      <div class="digit-unlock" id="unlock-5">
+        <div><strong style="color:#6ee7b7;">✓ Insider „X“ überführt: Abteilungsleiter Stefan Keller! (Ben Weber ist entlastet.)</strong><div style="font-size:0.84rem; color:#d8e5f8; margin-top:3px;">📄 <strong>Aktenblatt:</strong> Tragt Ziffer <strong>4</strong> in den Master-Code-Tresor (A5) ein und beantwortet die <em>Nachhak-Frage</em> zur Falschspur Ben Weber!</div></div>
+        <div class="digit-big">4</div>
+        <button class="btn-primary btn-pink" onclick="goView(0); setTimeout(()=>document.getElementById('final-box').scrollIntoView({behavior:'smooth'}),120);">Zum 5-stelligen Master-Code →</button>
+      </div>
+    </div>
+  </section>
+</div>
+
+<!-- CONTEXT-SENSITIVE DRAWER -->
+<div class="drawer-backdrop" id="drawerBg" onclick="if(event.target===this) closeArchive()">
+  <aside class="drawer">
+    <div class="drawer-head">
+      <div><div style="font-family:var(--mono); font-size:0.7rem; color:var(--cyan); text-transform:uppercase;">Akten-Anhang</div><h3 style="font-size:1.1rem;">📂 Rechts- &amp; Facharchiv</h3></div>
+      <button class="close-btn" onclick="closeArchive()">✕</button>
+    </div>
+    <div class="sub-tabs" style="margin-bottom:14px;">
+      <button class="sub-tab" id="arch-tab-cur" onclick="renderArchive(currentView || 1)">Aktuelle Akte</button>
+      <button class="sub-tab" id="arch-tab-all" onclick="renderArchive('all')">Alle Akten</button>
+    </div>
+    <div id="archiveBody"></div>
+  </aside>
+</div>
+
+<script>
+  let currentView = 0;
+  let trust = 100;
+  let cooldownActive = false;
+  const solved = { 1: false, 2: false, 3: false, 4: false, 5: false };
+
+  function penalize(hintText) {
+    trust = Math.max(0, trust - 5);
+    document.getElementById('trustVal').textContent = trust;
+    const pill = document.getElementById('trustPill');
+    pill.className = 'trust-pill' + (trust <= 55 ? ' low' : trust <= 80 ? ' warn' : '');
+    if (cooldownActive) return;
+    cooldownActive = true;
+    let left = 10;
+    const bar = document.getElementById('cooldownBar');
+    document.getElementById('cdSecs').textContent = left;
+    document.getElementById('cdHintText').textContent = hintText || 'Schaut auf euer Aktenblatt (Begleitblatt) oder ins Rechtsarchiv und besprecht eure Antwort im Team.';
+    bar.classList.add('show');
+    document.querySelectorAll('[data-lockable="1"]').forEach(b => b.disabled = true);
+    const iv = setInterval(() => {
+      left--;
+      document.getElementById('cdSecs').textContent = left;
+      if (left <= 0) {
+        clearInterval(iv);
+        cooldownActive = false;
+        bar.classList.remove('show');
+        document.querySelectorAll('[data-lockable="1"]').forEach(b => b.disabled = false);
+      }
+    }, 1000);
+  }
+
+  let secs = 45 * 60, timerRunning = true;
+  setInterval(() => {
+    if (!timerRunning || secs <= 0) return;
+    secs--;
+    document.getElementById('timerText').textContent =
+      String(Math.floor(secs/60)).padStart(2,'0') + ':' + String(secs%60).padStart(2,'0');
+  }, 1000);
+  function toggleTimer() { timerRunning = !timerRunning; document.getElementById('timerBtn').style.opacity = timerRunning ? '1' : '0.6'; }
+
+  function goView(v) {
+    currentView = v;
+    document.querySelectorAll('.view').forEach(el => el.classList.remove('active'));
+    document.getElementById('view-' + v).classList.add('active');
+    document.querySelectorAll('.nav-tab').forEach(el => el.classList.remove('active'));
+    document.getElementById('nav-' + v).classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+  function toggleHint(id) { document.getElementById(id).classList.toggle('show'); }
+  function markAkteDone(id, digit) {
+    if (solved[id]) return;
+    solved[id] = true;
+    document.getElementById('unlock-' + id).classList.add('show');
+    document.getElementById('nav-' + id).classList.add('done');
+    document.getElementById('nd-' + id).textContent = 'Ziffer: ' + digit;
+  }
+
+  const archiveBlocks = {
+    1: `<div class="arch-box"><h4>Arbeitsmarkt: Angebot vs. Nachfrage</h4><ul>
+          <li><strong>Angebot (Arbeitnehmer/Bewerber):</strong> Lohn, Arbeitszeit, Präferenzen, Alter der Bevölkerung, Bildung.</li>
+          <li><strong>Nachfrage (Betriebe):</strong> Lohnkosten, Aufträge der Kunden, Technologisierung, Zukunftserwartungen.</li>
+        </ul></div>
+        <div class="arch-box amber"><h4>Schritt-für-Schritt-Rechenhilfe: ALQ</h4><ul>
+          <li><strong>Formel:</strong> ALQ (%) = (Registrierte Arbeitslose ÷ Zivile Erwerbspersonen) × 100</li>
+          <li><strong>Musterbeispiel:</strong> 2.400 Arbeitslose ÷ 60.000 Erwerbspersonen = 0,04 → 0,04 × 100 = <strong>4 %</strong>.</li>
+          <li>Tipp: Erst Zähler durch Nenner teilen, dann das Ergebnis mal 100 nehmen!</li>
+        </ul></div>
+        <div class="arch-box green"><h4>Über-, Voll- &amp; Unterbeschäftigung</h4><ul>
+          <li><strong>Überbeschäftigung:</strong> ALQ <strong>&lt; ca. 1 %</strong> • Arbeitskräfte extrem knapp (<strong>A &lt; N</strong>) • Löhne <strong>steigen stark</strong>.</li>
+          <li><strong>Vollbeschäftigung (Gleichgewicht):</strong> ALQ <strong>ca. 2–4 %</strong> • Angebot &amp; Nachfrage im Gleichgewicht (<strong>A = N</strong>) • Löhne <strong>stabil / moderat</strong>.</li>
+          <li><strong>Unterbeschäftigung:</strong> ALQ <strong>&gt; ca. 4 %</strong> • Überangebot an Arbeitskräften (<strong>A &gt; N</strong>) • Löhne <strong>sinken / stagnieren</strong>.</li>
+        </ul></div>
+        <div class="arch-box pink"><h4>§ 16 SGB III – Wer zählt als arbeitslos?</h4><ul>
+          <li>Weniger als 15 Std./Woche beschäftigt, persönlich bei der Agentur für Arbeit gemeldet, sofort verfügbar.</li>
+          <li><strong>Nicht arbeitslos:</strong> Schüler, Studierende, Rentner, Hausfrauen/-männer ohne Suchabsicht.</li>
+        </ul></div>`,
+    2: `<div class="arch-box"><h4>4 Formen der Arbeitslosigkeit</h4><ul>
+          <li><strong>Friktionell (Such-AL):</strong> kurzer Übergang zwischen 2 Stellen (Tage–Wochen).</li>
+          <li><strong>Saisonal:</strong> Wetter/Jahreszeit, z. B. Bau bei Frost (2–4 Monate).</li>
+          <li><strong>Konjunkturell:</strong> Rezession / Auftragsmangel (1–3 Jahre).</li>
+          <li><strong>Strukturell:</strong> Technik/KI ersetzt Jobs dauerhaft (langfristig / Umschulung).</li>
+        </ul></div>
+        <div class="arch-box green"><h4>Maßnahmen</h4><ul>
+          <li>Staatliche Förderung &amp; Kurzarbeit (Kurzarbeitergeld): AL <strong>vermeiden</strong>.</li>
+          <li>EU-Binnenmarkt / Arbeitnehmerfreizügigkeit: AL <strong>verringern</strong>.</li>
+        </ul></div>`,
+    3: `<div class="arch-box"><h4>Bewerbungsmappe &amp; E-Mail</h4><ul>
+          <li>1. Deckblatt (opt.), 2. Anschreiben (1 Seite), 3. Tabellarischer Lebenslauf (<strong>antichronologisch</strong>), 4. Letzte 2 Zeugnisse, 5. Praktika/Zertifikate.</li>
+          <li>Per E-Mail: seriöse Adresse, präziser Betreff, kurzer Begleittext, <strong>eine PDF-Datei</strong>.</li>
+        </ul></div>
+        <div class="arch-box amber"><h4>Eisberg-Modell</h4><ul>
+          <li><strong>Hard Skills:</strong> messbar/belegbar (Zeugnis, Software, Zertifikat).</li>
+          <li><strong>Soft Skills:</strong> persönliche Eigenschaften (Teamfähigkeit, Zuverlässigkeit, Kritikfähigkeit).</li>
+        </ul></div>`,
+    4: `<div class="arch-box pink"><h4>§ 22 BBiG – Kündigung</h4><ul>
+          <li>Nach Probezeit ordentlich: NUR Azubi, <strong>4 Wochen Frist</strong>, nur bei Berufsaufgabe/-wechsel.</li>
+          <li><strong>Zwingende Schriftform</strong> (Papier + Unterschrift; kein WhatsApp!).</li>
+          <li>Alternative: schriftlicher Aufhebungsvertrag (bei Minderjährigen mit Eltern).</li>
+        </ul></div>
+        <div class="arch-box"><h4>JArbSchG (16 J.)</h4><ul>
+          <li><strong>§ 9:</strong> Keine Arbeit vor Berufsschule vor 9:00 Uhr.</li>
+          <li><strong>§ 11:</strong> &gt;4,5–6 Std. = 30 Min. | &gt;6 Std. = <strong>60 Min.</strong> Pause.</li>
+          <li><strong>§ 13:</strong> mind. <strong>12 Std.</strong> ununterbrochene Ruhezeit nach Feierabend.</li>
+          <li><strong>§ 18:</strong> 24./31.12. ab 14 Uhr frei.</li>
+        </ul></div>`,
+    5: `<div class="arch-box pink"><h4>Checkliste für das Indizien-Board</h4><ul>
+          <li>Prüft bei jeder Person drei Fragen: <strong>1.</strong> Hat sie Adminrechte für den Server? <strong>2.</strong> War sie am Freitag um 17:42 Uhr noch im Gebäude? <strong>3.</strong> Hat sie ein konkretes Motiv (z. B. ein eigenes Memo vertuschen)?</li>
+          <li>Nur wenn alle drei Punkte zutreffen, ist jemand schlüssig überführt! Ein Motiv allein (wie bei Ben Weber) reicht nicht aus, wenn der Zugriff technisch fehlgeschlagen ist.</li>
+        </ul></div>`
+  };
+  function openArchive() { document.getElementById('drawerBg').classList.add('open'); renderArchive(currentView === 0 ? 'all' : currentView); }
+  function closeArchive() { document.getElementById('drawerBg').classList.remove('open'); }
+  function renderArchive(mode) {
+    document.getElementById('arch-tab-cur').classList.toggle('active', mode !== 'all');
+    document.getElementById('arch-tab-all').classList.toggle('active', mode === 'all');
+    document.getElementById('archiveBody').innerHTML = mode === 'all'
+      ? archiveBlocks[1]+archiveBlocks[2]+archiveBlocks[3]+archiveBlocks[4]+archiveBlocks[5]
+      : (archiveBlocks[mode] || archiveBlocks[1]);
+  }
+
+  /* AKTE 1 */
+  const a1Items = [
+    { id: 0, text: 'Alter der Bevölkerung', ans: 'angebot' },
+    { id: 1, text: 'Aufträge der Kunden', ans: 'nachfrage' },
+    { id: 2, text: 'Bildung / Qualifikation', ans: 'angebot' },
+    { id: 3, text: 'Lohnkosten im Betrieb', ans: 'nachfrage' },
+    { id: 4, text: 'Präferenzen der Arbeitnehmer', ans: 'angebot' },
+    { id: 5, text: 'Technologisierung & Zukunftserwartungen', ans: 'nachfrage' }
+  ];
+  const a1User = {}; let a1aDone = false, a1bDone = false, a1cDone = false; const myths = { 1: null, 2: null };
+  (function() {
+    document.getElementById('a1-sort').innerHTML = a1Items.map(it => `<div class="sort-item"><div class="sort-label">${it.text}</div><div class="seg-btns"><button class="seg-btn" id="s1-${it.id}-angebot" onclick="pickA1(${it.id},'angebot')">Angebot</button><button class="seg-btn" id="s1-${it.id}-nachfrage" onclick="pickA1(${it.id},'nachfrage')">Nachfrage</button></div></div>`).join('');
+  })();
+  function pickA1(id, val) {
+    const it = a1Items[id], bA = document.getElementById(`s1-${id}-angebot`), bN = document.getElementById(`s1-${id}-nachfrage`);
+    bA.className = 'seg-btn'; bN.className = 'seg-btn';
+    (val==='angebot'?bA:bN).classList.add(val===it.ans?'sel-ok':'sel-err');
+    a1User[id] = (val===it.ans);
+    if (Object.values(a1User).filter(Boolean).length === 6) {
+      a1aDone = true; const fb = document.getElementById('a1a-fb'); fb.className='fb ok'; fb.textContent='✓ Alle 6 Faktoren korrekt zugeordnet!'; checkAkte1All();
+    }
+  }
+  function updateDiagramBlind(val) {
+    val = Number(val); document.getElementById('wageValTxt').textContent = val;
+    const y = 46 + ((val-12)/76)*156;
+    const xA = 78 + (204-y)*1.75, xN = 78 + (y-44)*1.75;
+    document.getElementById('wageLine').setAttribute('y1',y); document.getElementById('wageLine').setAttribute('y2',y);
+    document.getElementById('wageLabel').setAttribute('y',y-7);
+    document.getElementById('dotA').setAttribute('cx',xA); document.getElementById('dotA').setAttribute('cy',y);
+    document.getElementById('dotN').setAttribute('cx',xN); document.getElementById('dotN').setAttribute('cy',y);
+  }
+  updateDiagramBlind(24);
+  function confirmAkte1B() {
+    const val = Number(document.getElementById('wageSlider').value);
+    const fb = document.getElementById('a1b-fb');
+    if (Math.abs(val-50)<=3 && document.getElementById('qHighWage').value==='unter' && document.getElementById('qWageTrend').value==='steigen') {
+      a1bDone = true; fb.className='fb ok'; fb.textContent='✓ Schnittpunkt (A = N) & Analysefragen korrekt!'; checkAkte1All();
+    } else {
+      fb.className='fb err'; fb.textContent='Noch nicht ganz – schaut genau auf den Schnittpunkt von A und N und in die Übersicht zu Über-/Unterbeschäftigung.';
+      penalize('Tipp: Der Schnittpunkt liegt in der Mitte (ca. Position 50). Bei hohem Lohn wollen mehr arbeiten als Betriebe suchen (A > N = Unterbeschäftigung).');
+    }
+  }
+  function pickMyth(n, v) { myths[n]=v; document.getElementById(`m${n}-t`).className='seg-btn'+(v===true?' sel-neutral':''); document.getElementById(`m${n}-f`).className='seg-btn'+(v===false?' sel-neutral':''); }
+  function checkAkte1C() {
+    const a24 = Number(document.getElementById('alq24').value.replace(',','.'));
+    const a26 = Number(document.getElementById('alq26').value.replace(',','.'));
+    const g24 = document.getElementById('gr24').value, g26 = document.getElementById('gr26').value;
+    const fb = document.getElementById('a1c-fb');
+    if (Math.abs(a24-3)<0.05 && Math.abs(a26-5.2)<0.05 && g24==='voll' && g26==='unter' && myths[1]===false && myths[2]===false) {
+      a1cDone = true; fb.className='fb ok'; fb.textContent='✓ Vergleichsrechnung korrekt: 2024 = 3 % (Vollbeschäftigung) → 2026 = 5,2 % (Unterbeschäftigung)!'; checkAkte1All();
+    } else {
+      fb.className='fb err'; fb.textContent='Rechen- oder Zuordnungsfehler! Prüft beide Quoten und § 16 SGB III im Rechtsarchiv.';
+      penalize('Tipp: Rechnet 1.800 ÷ 60.000 × 100 für 2024 und 3.120 ÷ 60.000 × 100 für 2026. 2–4 % = Vollbeschäftigung, über 4 % = Unterbeschäftigung.');
+    }
+  }
+  function checkAkte1All() { if (a1aDone && a1bDone && a1cDone) markAkteDone(1, '3'); }
+
+  /* AKTE 2 */
+  const chats2 = [
+    { name:'Sarah (23, Bürokauffrau)', av:'SB', avCls:'pink', intro:'Hey, Ausbildung beendet, befristeter Vertrag ausgelaufen – ich suche jetzt eine neue Marketingstelle.', steps:[
+      { q:'Form der Arbeitslosigkeit?', opts:[{t:'Strukturell',ok:false,r:'Mein Beruf stirbt doch nicht aus.'},{t:'Friktionell (Such-AL)',ok:true,r:'Genau, kurzer Übergang!'},{t:'Saisonal',ok:false,r:'Hat nichts mit dem Wetter zu tun.'}]},
+      { q:'Typische Dauer?', opts:[{t:'Tage bis wenige Wochen',ok:true,r:'Stimmt, nächste Woche habe ich Gespräche. Danke!'},{t:'Mehrere Jahre',ok:false,r:'So lange dauert ein Jobwechsel normalerweise nicht.'}]}
+    ]},
+    { name:'Markus (34, Maurer)', av:'MK', avCls:'amber', intro:'-9 °C Dauerfrost am Bau, Mörtel bindet nicht ab – Baustopp bis Mitte März.', steps:[
+      { q:'Form der Arbeitslosigkeit?', opts:[{t:'Saisonal',ok:true,r:'Richtig, wetterbedingt!'},{t:'Konjunkturell',ok:false,r:'Aufträge haben wir genug – nur Frost!'}]},
+      { q:'Typische Dauer?', opts:[{t:'Ca. 2–4 Monate (planbar)',ok:true,r:'Genau, im Frühjahr geht’s weiter.'},{t:'Dauerhaft (Umschulung)',ok:false,r:'Im März taut der Boden ja wieder.'}]}
+    ]},
+    { name:'Tom (Partnerfirma)', av:'TM', avCls:'', intro:'Rezession – Aufträge brechen weg. Wir reduzieren vorübergehend Stunden, damit niemand entlassen wird.', steps:[
+      { q:'Welche Form droht?', opts:[{t:'Konjunkturell',ok:true,r:'Exakt – Auftragsmangel.'},{t:'Friktionell',ok:false,r:'Es ist eine Wirtschaftskrise, kein Jobwechsel.'}]},
+      { q:'Maßnahme & Ziel?', opts:[{t:'Kurzarbeit (Kurzarbeitergeld) – Ziel: AL vermeiden',ok:true,r:'Volltreffer! Jobs bleiben erhalten.'},{t:'EU-Freizügigkeit – Ziel: alle entlassen',ok:false,r:'Passt bei vorübergehendem Mangel nicht.'}]}
+    ]},
+    { name:'Elena (KI-Wechsel)', av:'EL', avCls:'purple', intro:'Meine alte Abteilung wurde dauerhaft durch KI ersetzt. Ich überlege, ins EU-Ausland zu gehen.', steps:[
+      { q:'Welche Form liegt vor?', opts:[{t:'Strukturell',ok:true,r:'Stimmt, technologischer Wandel.'},{t:'Saisonal',ok:false,r:'KI ist kein Wetter.'}]},
+      { q:'EU-Lösung & Ziel?', opts:[{t:'Binnenmarkt & Arbeitnehmerfreizügigkeit – Ziel: AL verringern',ok:true,r:'Genau, dafür braucht man Mobilität.'},{t:'Kurzarbeitergeld – Ziel: aussitzen',ok:false,r:'Hilft nicht bei dauerhaftem Wegfall.'}]}
+    ]}
+  ];
+  const chatStep=[0,0,0,0]; const chatLogs=chats2.map(c=>[{who:'in',text:c.intro}]); let a2ChatsDone=false, a2ProtoDone=false;
+  function openChat(idx) {
+    for(let i=0;i<4;i++){const t=document.getElementById('c2t-'+i);t.classList.toggle('active',i===idx);t.classList.toggle('done',chatStep[i]>=2);}
+    const c=chats2[idx], st=chatStep[idx];
+    const bodyHtml=chatLogs[idx].map(m=>`<div class="wa-msg ${m.who}">${m.text}<span class="wa-meta">✓✓</span></div>`).join('');
+    let rHtml='';
+    if(st<2){const cur=c.steps[st]; rHtml=`<div style="font-size:0.84rem;font-weight:800;color:var(--cyan);margin:10px 0 6px;">Frage ${st+1}/2: ${cur.q}</div><div class="wa-replies">${cur.opts.map((o,oi)=>`<button class="wa-reply-btn" onclick="replyChat2(${idx},${oi},this)">➤ ${o.t}</button>`).join('')}</div>`;}
+    document.getElementById('chatContainer').innerHTML=`<div class="wa-phone"><div class="wa-top"><div class="wa-avatar ${c.avCls}">${c.av}</div><div><div class="wa-name">${c.name}</div><div class="wa-status">online</div></div></div><div class="wa-body">${bodyHtml}</div></div>${rHtml}`;
+    document.getElementById('a2-fb').className='fb';
+  }
+  function replyChat2(idx, oi, btn) {
+    const o = chats2[idx].steps[chatStep[idx]].opts[oi];
+    const fb = document.getElementById('a2-fb');
+    if (o.ok) { chatLogs[idx].push({who:'out',text:o.t},{who:'in',text:o.r}); chatStep[idx]++; openChat(idx); if(chatStep.every(s=>s>=2)){a2ChatsDone=true;checkAkte2All();} }
+    else { btn.classList.add('wrong'); fb.className='fb err'; fb.textContent='Rückfrage: „'+o.r+'“'; }
+  }
+  openChat(0);
+  function checkBelastung() {
+    const ans=['gering','planbar','hoch','existenziell'];
+    const fb=document.getElementById('a2b-fb');
+    if(ans.every((a,i)=>document.getElementById('bp-'+i).value===a)){
+      a2ProtoDone=true; fb.className='fb ok'; fb.textContent='✓ Belastungs-Protokoll korrekt ausgefüllt!'; checkAkte2All();
+    } else {
+      fb.className='fb err'; fb.textContent='Mindestens eine Einstufung stimmt noch nicht.';
+      penalize('Tipp: Die Belastung steigt von oben nach unten (Sarah = gering → Markus = planbar → Tom = hoch → Elena = existenziell).');
+    }
+  }
+  function checkAkte2All() { if(a2ChatsDone && a2ProtoDone) markAkteDone(2,'6'); }
+
+  /* AKTE 3 */
+  let foundMailErrs=0, a3aDone=false, a3bDone=false, a3cDone=false;
+  function clickMailPart(el, isErr, msg) {
+    if(el.classList.contains('picked-bad')||el.classList.contains('picked-ok')) return;
+    const fb=document.getElementById('a3a-fb');
+    if(isErr){ el.classList.add('picked-bad'); foundMailErrs++; fb.className='fb ok'; fb.textContent=`✓ Fehler ${foundMailErrs}/3: ${msg}`; if(foundMailErrs===3){a3aDone=true;checkAkte3All();} }
+    else { el.classList.add('picked-ok'); fb.className='fb info'; fb.textContent='Kein Fehler – '+msg; }
+  }
+  const skills3=[
+    {id:0,text:'Software-Kenntnisse (Python/Excel)',ans:'hard'},{id:1,text:'Teamfähigkeit',ans:'soft'},
+    {id:2,text:'Schulabschluss / Zeugnis',ans:'hard'},{id:3,text:'Zuverlässigkeit & Pünktlichkeit',ans:'soft'},
+    {id:4,text:'10-Finger-Tastschreib-Zertifikat',ans:'hard'},{id:5,text:'Kritikfähigkeit',ans:'soft'}
+  ];
+  const skillsUser={};
+  (function(){document.getElementById('a3-skills').innerHTML=skills3.map(s=>`<div class="sort-item"><div class="sort-label">${s.text}</div><div class="seg-btns"><button class="seg-btn" id="sk-${s.id}-hard" onclick="pickSkill(${s.id},'hard')">Hard Skill</button><button class="seg-btn" id="sk-${s.id}-soft" onclick="pickSkill(${s.id},'soft')">Soft Skill</button></div></div>`).join('');})();
+  function pickSkill(id,val){
+    const s=skills3[id], bH=document.getElementById(`sk-${id}-hard`), bS=document.getElementById(`sk-${id}-soft`);
+    bH.className='seg-btn'; bS.className='seg-btn'; (val==='hard'?bH:bS).classList.add(val===s.ans?'sel-ok':'sel-err');
+    skillsUser[id]=(val===s.ans);
+    if(Object.values(skillsUser).filter(Boolean).length===6){a3bDone=true;const fb=document.getElementById('a3b-fb');fb.className='fb ok';fb.textContent='✓ Alle 6 Kompetenzen korrekt!';checkAkte3All();}
+  }
+  const orderItems=[
+    {id:'zeug',label:'Schulzeugnisse (letzte zwei)'},{id:'deck',label:'Deckblatt (optional)'},{id:'cv',label:'Tabellarischer Lebenslauf'},
+    {id:'prakt',label:'Praktikumsnachweise & Zertifikate'},{id:'ans',label:'Anschreiben (1 DIN-A4-Seite)'}
+  ];
+  const targetOrder=['deck','ans','cv','zeug','prakt']; let userOrder=[];
+  function renderOrder(){
+    document.getElementById('orderPool').innerHTML=orderItems.map(it=>`<button class="order-chip ${userOrder.includes(it.id)?'used':''}" onclick="userOrder.push('${it.id}');renderOrder();">${it.label}</button>`).join('');
+    document.getElementById('orderSeq').innerHTML=userOrder.length?userOrder.map((id,i)=>`<div><strong>${i+1}.</strong> ${orderItems.find(x=>x.id===id).label}</div>`).join(''):'<span style="color:var(--muted);">Noch nichts ausgewählt…</span>';
+  }
+  function resetOrder(){userOrder=[];renderOrder();}
+  function checkOrder(){
+    const fb=document.getElementById('a3c-fb');
+    if(userOrder.length===5 && targetOrder.every((v,i)=>userOrder[i]===v)){a3cDone=true;fb.className='fb ok';fb.textContent='✓ Richtige Reihenfolge der Bewerbungsmappe!';checkAkte3All();}
+    else{
+      fb.className='fb err'; fb.textContent='Reihenfolge stimmt nicht – prüft den Aufbau im Rechtsarchiv!';
+      penalize('Tipp: Startet mit dem optionalen Deckblatt, dann das Anschreiben, danach Lebenslauf, Zeugnisse und zuletzt Praktikumsnachweise.');
+    }
+  }
+  renderOrder();
+  function checkAkte3All(){if(a3aDone&&a3bDone&&a3cDone) markAkteDone(3,'5');}
+
+  /* AKTE 4 */
+  const t4Done=[false,false,false];
+  function openTab4(i){for(let k=0;k<3;k++){document.getElementById('tab4-panel-'+k).style.display=k===i?'block':'none';document.getElementById('t4-'+k).classList.toggle('active',k===i);document.getElementById('t4-'+k).classList.toggle('done',t4Done[k]);}}
+  function checkAkte4All(){for(let k=0;k<3;k++)document.getElementById('t4-'+k).classList.toggle('done',t4Done[k]); if(t4Done.every(Boolean))markAkteDone(4,'8');}
+
+  let lukasStep=0;
+  const lukasSteps=[
+    {opts:[{t:'Mach per WhatsApp, reicht!',ok:false},{t:'Stopp! WhatsApp ist unzulässig – zwingend Schriftform (Papier + Unterschrift).',ok:true}],reply:'Und welche Frist gilt nach der Probezeit?'},
+    {opts:[{t:'4 Wochen Frist – nur bei Berufsaufgabe/-wechsel.',ok:true},{t:'Fristlos ohne Grund.',ok:false}],reply:'Was ginge, wenn beide Seiten sich einvernehmlich trennen wollen?'},
+    {opts:[{t:'Schriftlicher Aufhebungsvertrag (mit Eltern-Zustimmung).',ok:true},{t:'Einfach nicht mehr erscheinen.',ok:false}],reply:'Danke! Ich rede erst mit meinen Eltern und dem Betriebsrat.'}
+  ];
+  function renderLukasStep(){
+    const rBox=document.getElementById('lukasReplies');
+    if(lukasStep>=3){rBox.innerHTML='';t4Done[0]=true;const fb=document.getElementById('t4-fb-0');fb.className='fb ok';fb.textContent='✓ Tab 1 gelöst!';checkAkte4All();return;}
+    rBox.innerHTML=lukasSteps[lukasStep].opts.map((o,oi)=>`<button class="wa-reply-btn" onclick="answerLukas(${oi},this)">➤ ${o.t}</button>`).join('');
+  }
+  function answerLukas(oi,btn){
+    const st=lukasSteps[lukasStep], o=st.opts[oi], fb=document.getElementById('t4-fb-0');
+    if(o.ok){const b=document.getElementById('lukasChatBody');b.innerHTML+=`<div class="wa-msg out">${o.t}<span class="wa-meta">✓✓</span></div><div class="wa-msg in">${st.reply}<span class="wa-meta">✓✓</span></div>`;lukasStep++;fb.className='fb';renderLukasStep();}
+    else{btn.classList.add('wrong');fb.className='fb err';fb.textContent='Prüft § 22 BBiG im Rechtsarchiv!';}
+  }
+  renderLukasStep();
+
+  const pairsLeft=[{id:0,text:'Berichtsheft führen'},{id:1,text:'Sorgfältig lernen & Aufgaben ausführen'},{id:2,text:'Berufsschule besuchen'},{id:3,text:'Firmengeräte pfleglich behandeln'},{id:4,text:'Betriebsgeheimnisse wahren'}];
+  const pairsRight=[{id:2,text:'Bezahlte Freistellung für Berufsschule'},{id:4,text:'Fürsorgepflicht & Vertrauen'},{id:3,text:'Kostenlose Ausbildungsmittel'},{id:0,text:'Berichtsheft kontrollieren'},{id:1,text:'Ausbildungspflicht (relevante Aufgaben)'}];
+  let selLeft=null; const matchedPairs=new Set();
+  (function(){
+    document.getElementById('match-left').innerHTML=pairsLeft.map(p=>`<button class="match-card" id="ml-${p.id}" onclick="selectLeft(${p.id})">${p.text}</button>`).join('');
+    document.getElementById('match-right').innerHTML=pairsRight.map(p=>`<button class="match-card" id="mr-${p.id}" onclick="selectRight(${p.id})">${p.text}</button>`).join('');
+  })();
+  function selectLeft(id){if(matchedPairs.has(id))return;selLeft=id;document.querySelectorAll('#match-left .match-card').forEach(el=>el.classList.remove('selected'));document.getElementById('ml-'+id).classList.add('selected');}
+  function selectRight(id){
+    if(matchedPairs.has(id)||selLeft===null)return;
+    const fb=document.getElementById('t4-fb-1');
+    if(id===selLeft){matchedPairs.add(id);document.getElementById('ml-'+id).classList.remove('selected');document.getElementById('ml-'+id).classList.add('pair-'+id);document.getElementById('mr-'+id).classList.add('pair-'+id);selLeft=null;
+      if(matchedPairs.size===5){t4Done[1]=true;fb.className='fb ok';fb.textContent='✓ Alle 5 Paare verbunden (Spiegelbild-Prinzip)!';checkAkte4All();}
+    }else{fb.className='fb err';fb.textContent='Passt noch nicht zusammen!';}
+  }
+
+  const auditDays=[
+    {id:0,day:'Montag',desc:'08:00–17:00 Uhr (8 Std. Arbeitszeit, 60 Min. Pause).',status:'legal',reason:'none'},
+    {id:1,day:'Dienstag',desc:'09:00–16:30 Uhr (7 Std. Arbeit, nur 30 Min. Pause).',status:'verstoss',reason:'p11'},
+    {id:2,day:'Mittwoch',desc:'07:15–08:15 Uhr Lager, ab 08:30 Uhr Berufsschule (6 U-Std.).',status:'verstoss',reason:'p9'},
+    {id:3,day:'Donnerstag → Freitag',desc:'Dienstende 21:00 Uhr → Beginn 07:00 Uhr.',status:'verstoss',reason:'p13'},
+    {id:4,day:'Freitag',desc:'08:00–14:00 Uhr (5,5 Std. Arbeit, 30 Min. Pause).',status:'legal',reason:'none'},
+    {id:5,day:'Samstag (Urlaub)',desc:'Vermerk: Lukas (16 J.) erhält 27 Werktage Jahresurlaub.',status:'legal',reason:'none'}
+  ];
+  (function(){
+    document.getElementById('shiftAuditList').innerHTML=auditDays.map(d=>`
+      <div class="shift-audit-row"><div class="shift-audit-top"><span class="shift-day">${d.day}</span><span style="flex:1;font-size:0.86rem;">${d.desc}</span></div>
+      <div class="shift-controls">
+        <select class="ctrl" id="au-st-${d.id}" onchange="document.getElementById('au-re-${d.id}').style.display=this.value==='verstoss'?'inline-block':'none'">
+          <option value="">Einschätzung…</option><option value="legal">Legal</option><option value="verstoss">Verstoß</option>
+        </select>
+        <select class="ctrl" id="au-re-${d.id}" style="display:none;">
+          <option value="">Paragraf wählen…</option>
+          <option value="p9">§ 9 JArbSchG (Berufsschule)</option><option value="p11">§ 11 JArbSchG (Pause)</option><option value="p13">§ 13 JArbSchG (Ruhezeit)</option><option value="p18">§ 18 JArbSchG (Feiertag)</option>
+        </select>
+      </div></div>`).join('');
+  })();
+  function checkShiftAudit(){
+    const fb=document.getElementById('t4-fb-2'); let wrong=0, missing=0;
+    auditDays.forEach(d=>{const st=document.getElementById('au-st-'+d.id).value, re=document.getElementById('au-re-'+d.id).value;
+      if(!st||(st==='verstoss'&&!re)) missing++; else if(st!==d.status||(d.status==='verstoss'&&re!==d.reason)) wrong++;});
+    if(missing>0){fb.className='fb info';fb.textContent='Bitte alle 6 Tage bewerten!';return;}
+    if(wrong===0){t4Done[2]=true;fb.className='fb ok';fb.textContent='✓ Alle 6 Tage korrekt geprüft (§ 11, § 9, § 13)!';checkAkte4All();}
+    else{
+      fb.className='fb err'; fb.textContent=`${wrong} Eintrag/Einträge falsch – prüft Pause, Berufsschule & Ruhezeit!`;
+      penalize('Tipp: Achtet auf Dienstag (7 Std. Arbeit = 60 Min. Pause nötig), Mittwoch (Arbeit vor Berufsschule) und Donnerstag→Freitag (nur 10 Std. Pause).');
+    }
+  }
+
+  /* AKTE 5: INSIDER X (MIT FALSCHSPUR BEN WEBER) */
+  function checkInsider() {
+    const ok =
+      document.getElementById('in-gf-1').value === 'ja' &&
+      document.getElementById('in-gf-2').value === 'nein' &&
+      document.getElementById('in-gf-3').value === 'aus' &&
+      document.getElementById('in-al-1').value === 'ja' &&
+      document.getElementById('in-al-2').value === 'ja' &&
+      document.getElementById('in-al-3').value === 'x' &&
+      document.getElementById('in-pr-1').value === 'nein' &&
+      document.getElementById('in-pr-2').value === 'ja' &&
+      document.getElementById('in-pr-3').value === 'aus' &&
+      document.getElementById('benClear').value === 'admin' &&
+      document.getElementById('inReason').value === 'memo';
+
+    const fb = document.getElementById('a5-fb');
+    document.querySelectorAll('.suspect-card').forEach(c => c.classList.remove('picked'));
+    if (ok) {
+      document.getElementById('sc-al').classList.add('picked');
+      fb.className = 'fb ok';
+      fb.textContent = '✓ Falschspur sauber entkräftet & Täter überführt! Ben war zwar um 17:35 Uhr noch kurz im Haus, hatte aber keine Adminrechte (Login 17:36 Uhr fehlgeschlagen). Nur Stefan Keller vereint Adminrechte, Anwesenheit und das Schicht-Memo-Motiv!';
+      markAkteDone(5, '4');
+    } else {
+      fb.className = 'fb err';
+      fb.textContent = 'Mindestens ein Feld passt noch nicht – achtet genau darauf, wer tatsächlich um 17:42 Uhr im Gebäude war und wer überhaupt Adminrechte hatte!';
+      penalize('Tipp: Ben war um 17:35 Uhr wegen seines Ladekabels noch im Gebäude (→ Ja), hatte aber KEINE Adminrechte (→ Nein). Nur bei Stefan Keller sind alle drei Punkte erfüllt.');
+    }
+  }
+
+  /* FINAL */
+  function autoNext(el, nextId){ el.value=el.value.replace(/[^0-9]/g,''); if(el.value&&nextId) document.getElementById(nextId).focus(); }
+  function verifyFinalCode(){
+    const code=['fc-1','fc-2','fc-3','fc-4','fc-5'].map(id=>document.getElementById(id).value.trim()).join('');
+    const fb=document.getElementById('final-fb');
+    if(code==='36584'){
+      fb.className='fb ok'; fb.textContent='✓ 5-stelliger Beweiscode korrekt! Bericht vollständig freigeschaltet.';
+      document.getElementById('finalTrustOut').textContent=trust+' %';
+      document.getElementById('mission-passed').classList.add('show');
+      document.getElementById('mission-passed').scrollIntoView({behavior:'smooth'});
+    } else {
+      fb.className='fb err'; fb.textContent='Code ungültig – prüft alle 5 Ziffern (Akte 01 bis Akte 05)!';
+      penalize('Tipp: Schaut oben in der Navigationsleiste nach den bereits freigeschalteten Ziffern der einzelnen Akten.');
+    }
+  }
+</script>
+</body>
+</html>
